@@ -48,7 +48,7 @@ begin
     i := i + 1; if i > 20 then raise exception 'Could not make a room code'; end if;
   end loop;
   insert into games(code, host, players, max_players)
-  values (c, auth.uid(), jsonb_build_array(jsonb_build_object('uid', auth.uid(), 'name', left(display_name(),20))), greatest(3, least(4, p_max)))
+  values (c, auth.uid(), jsonb_build_array(jsonb_build_object('uid', auth.uid(), 'name', left(display_name(),20))), greatest(3, least(6, p_max)))
   returning * into g;
   return g;
 end $$;

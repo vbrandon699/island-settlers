@@ -3,7 +3,7 @@
 const q=new URLSearchParams(location.search),AS=q.get('as')||sessionStorage.getItem('as');if(AS)sessionStorage.setItem('as',AS);
 const bc=new BroadcastChannel('mockdb'),subs=[];
 const db=()=>JSON.parse(localStorage.getItem('games')||'[]'),put=g=>localStorage.setItem('games',JSON.stringify(g));
-const users={u1:{id:'u1',email:'ann@x.com',user_metadata:{name:'Ann'}},u2:{id:'u2',is_anonymous:true,user_metadata:{name:'Bob'}},u3:{id:'u3',user_metadata:{name:'Cy'}},u4:{id:'u4',user_metadata:{name:'Dee'}}};
+const users={u1:{id:'u1',email:'ann@x.com',user_metadata:{name:'Ann'}},u2:{id:'u2',is_anonymous:true,user_metadata:{name:'Bob'}},u3:{id:'u3',user_metadata:{name:'Cy'}},u4:{id:'u4',user_metadata:{name:'Dee'}},u5:{id:'u5',user_metadata:{name:'Eve'}},u6:{id:'u6',user_metadata:{name:'Finn'}}};
 const me=()=>users[AS];
 const mem=g=>g.players.some(p=>p.uid==AS);
 function emit(row){bc.postMessage(row);subs.forEach(f=>f({eventType:'UPDATE',new:row}))}

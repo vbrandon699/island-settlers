@@ -1,6 +1,6 @@
 # Island Settlers (online)
 
-A browser board game for 3 or 4 players. Friends join a room by code or link and play from their own devices.
+A browser board game for 3 to 6 players (5 or 6 players use a larger island and the special building phase). Friends join a room by code or link and play from their own devices.
 Each player sees only their own hand, only the current player can act, and the board updates live for everyone.
 
 Files: `index.html` (home, sign in, sign up, dashboard), `game.html` (lobby and game), `schema.sql` (database),
@@ -34,7 +34,7 @@ Supabase > **Authentication > URL Configuration**: set **Site URL** to your site
 
 ## Playing
 Open the site, play as a guest or sign in, click **Create room**, and send friends the link or 5-letter code.
-The host clicks **Start game** once 3 or 4 players are in. Seats are shuffled at the start.
+The host clicks **Start game** once 3 to 6 players are in. Seats are shuffled at the start.
 
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.

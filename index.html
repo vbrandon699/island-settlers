@@ -46,7 +46,7 @@
 <section id="v-how" class="hidden">
  <div class="card how">
   <h1>How to play</h1>
-  <p class="lead2">Three or four players settle a hex island. Everyone collects resources from the land around their towns, trades, and builds. The first player to reach <b>10 points</b> on their own turn wins.</p>
+  <p class="lead2">Three to six players settle a hex island. Everyone collects resources from the land around their towns, trades, and builds. The first player to reach <b>10 points</b> on their own turn wins.</p>
   <h3>1. Setup</h3>
   <p>Each player places a settlement and a road, then the order reverses and everyone places a second pair. Your second settlement pays you one of each resource touching it.</p>
   <h3>2. On your turn</h3>
@@ -65,6 +65,8 @@
   <p class="small mut">You can play one card per turn, and not on the turn you bought it.</p>
   <h3>6. Bonus points</h3>
   <p><b>Longest Road</b> (2 points) goes to the first player with an unbroken road of 5 or more. <b>Strongest Army</b> (2 points) goes to the first player to play 3 Knights. Both move to whoever beats the current holder.</p>
+  <h3>7. Five or six players</h3>
+  <p>With 5 or 6 players the island grows to 30 hexes with 2 deserts and 11 harbors, the bank holds 24 of each resource, and the deck has 34 development cards. After each turn, every other player in order gets a <b>special building phase</b>: they may build or buy development cards, but not trade or play cards. Players who can't afford anything are skipped automatically.</p>
   <p style="margin-top:20px"><a class="btn pri" href="#">Start playing</a></p>
  </div>
 </section>
@@ -120,7 +122,7 @@
   <div class="card stack">
    <h2>Start a game</h2>
    <label for="c-max">Players</label>
-   <select id="c-max"><option value="4">Up to 4 players</option><option value="3">3 players</option></select>
+   <select id="c-max"><option value="4">Up to 4 players</option><option value="6">Up to 6 players (larger island)</option><option value="3">3 players</option></select>
    <button class="btn grn full" onclick="createGame()">Create room</button>
    <p class="small mut">You'll get a room code and link to send to your friends.</p>
   </div>
@@ -141,7 +143,7 @@
 </section>
 </main>
 <footer class="foot"><div class="wrap fcols">
- <div><b>Island Settlers</b><p class="small">A friendly island-building board game for 3 to 4 players.</p></div>
+ <div><b>Island Settlers</b><p class="small">A friendly island-building board game for 3 to 6 players.</p></div>
  <div><b>Play</b><a href="#">Home</a><a href="#how">How to Play</a><a href="#register">Create account</a></div>
  <div><b>Project</b><a href="https://github.com/vbrandon699/island-settlers">Source on GitHub</a></div>
 </div><p class="small center copy">© 2026 Island Settlers</p></footer>
