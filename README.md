@@ -1,0 +1,46 @@
+# Island Settlers (online)
+
+A browser board game for 3 or 4 players. Friends join a room by code or link and play from their own devices.
+Each player sees only their own hand, only the current player can act, and the board updates live for everyone.
+
+Files: `index.html` (home, sign in, sign up, dashboard), `game.html` (lobby and game), `schema.sql` (database),
+`config.js` (your Supabase keys), `common.js`, `site.css`. The `dev/` folder holds a fake backend for local testing only.
+
+## Setup (about 20 minutes, all free)
+
+### 1. Supabase project
+1. Sign up at https://supabase.com and create a new project (any name and region; save the database password).
+2. Open **SQL Editor**, paste all of `schema.sql`, and click **Run**.
+3. Open **Project Settings > API**. Copy the **Project URL** and the **anon / publishable key** into `config.js`.
+
+### 2. Sign-in methods (Supabase > Authentication > Sign In / Providers)
+- **Guest play:** turn on **Allow anonymous sign-ins**.
+- **Email:** on by default. "Confirm email" sends a confirmation link; leave it on or off as you like.
+- **Google:** create an OAuth client at https://console.cloud.google.com/apis/credentials
+  (type: Web application). Add the callback URL that Supabase shows on the Google provider page under
+  "Authorized redirect URIs". Paste the client ID and secret into Supabase and enable it.
+- **Discord:** create an app at https://discord.com/developers/applications, open **OAuth2**, add the Supabase callback URL
+  as a redirect, and paste the client ID and secret into Supabase's Discord provider.
+
+### 3. Host the site
+- **GitHub Pages:** put these files in a GitHub repository, then **Settings > Pages > Deploy from a branch > main / root**.
+  Pages is free for public repositories (private ones need a paid plan). The site address is
+  `https://<your-username>.github.io/<repo-name>/`.
+- Alternative: drag the folder onto https://app.netlify.com/drop.
+
+### 4. Tell Supabase your site address
+Supabase > **Authentication > URL Configuration**: set **Site URL** to your site address and add
+`https://<your-site>/**` under **Redirect URLs**, so Google, Discord and email links come back to your site.
+
+## Playing
+Open the site, play as a guest or sign in, click **Create room**, and send friends the link or 5-letter code.
+The host clicks **Start game** once 3 or 4 players are in. Seats are shuffled at the start.
+
+## Notes
+- The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.
+- A determined player could read other hands with browser developer tools. That's fine among friends.
+- Free Supabase projects pause after about a week with no activity. Open the Supabase dashboard to wake one up.
+
+## Testing locally without Supabase
+Copy the site to a temp folder, swap the Supabase script tag for `dev/mock-supabase.js`, set any fake URL in `config.js`,
+serve it (for example `npx http-server`), and open `index.html?as=u1`, `?as=u2`, `?as=u3` in tabs of one browser.

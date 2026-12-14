@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Island Settlers</title>
+<link rel="stylesheet" href="site.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="config.js"></script>
+<script src="common.js"></script>
+</head><body>
+<header class="top">
+ <a class="logo" href="#"><svg viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2f8f4e" stroke="#f3e2b3" stroke-width="3"/><path d="M13 27V19L20 13L27 19V27Z" fill="#f0a020" stroke="#10202f" stroke-width="1.5"/></svg>Island Settlers</a>
+ <div class="row" id="hdr"></div>
+</header>
+<main class="wrap">
+
+<div id="v-setup" class="card narrow hidden"><h2>Almost there</h2><p>This site isn't connected to its database yet. Open <code>config.js</code> and fill in your Supabase URL and key, as described in the setup guide.</p></div>
+
+<section id="v-land" class="hidden">
+ <div class="hero">
+  <div>
+   <h1>Settle the island with friends, wherever they are.</h1>
+   <p>Gather resources, trade with rivals, build roads and towns, and race to 10 points. Make a room, share the code, and play together in your browsers.</p>
+   <div class="row" style="margin-top:20px">
+    <a class="btn pri" href="#guest">Play as guest</a>
+    <a class="btn ghost" href="#signin">Sign in</a>
+    <a class="btn ghost" href="#register">Create account</a>
+   </div>
+  </div>
+  <svg viewBox="-145 -135 290 270" aria-hidden="true">
+   <g stroke="#f3e2b3" stroke-width="3">
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#2f7d32" transform="translate(-46 -78)"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#f0c33c" transform="translate(46 -78)"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#c8581c" transform="translate(-92 0)"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#a6d04a"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#8e969f" transform="translate(92 0)"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#f0c33c" transform="translate(-46 78)"/>
+    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#2f7d32" transform="translate(46 78)"/>
+   </g>
+   <circle r="16" fill="#fffaf0" stroke="#8a7a50"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#c01818">8</text>
+  </svg>
+ </div>
+</section>
+
+<section id="v-guest" class="card narrow hidden stack">
+ <h2>Play as a guest</h2>
+ <p class="mut small">No account needed. You can create one later to keep your name and games.</p>
+ <label for="g-name">Your name</label><input id="g-name" maxlength="20" placeholder="e.g. Sam">
+ <button class="btn pri full" onclick="guest()">Continue</button>
+ <p class="small mut">Already have an account? <a href="#signin">Sign in</a></p>
+</section>
+
+<section id="v-signin" class="card narrow hidden stack">
+ <h2>Sign in</h2>
+ <button class="btn google full" onclick="oauth('google')">Continue with Google</button>
+ <button class="btn discord full" onclick="oauth('discord')">Continue with Discord</button>
+ <div class="or">or with email</div>
+ <form class="stack" onsubmit="event.preventDefault();signin()">
+  <label for="si-email">Email</label><input id="si-email" type="email" autocomplete="email" required>
+  <label for="si-pass">Password</label><input id="si-pass" type="password" autocomplete="current-password" required>
+  <button class="btn pri full">Sign in</button>
+ </form>
+ <p class="small"><a href="#forgot">Forgot password?</a> · <a href="#register">Create an account</a> · <a href="#guest">Play as guest</a></p>
+</section>
+
+<section id="v-register" class="card narrow hidden stack">
+ <h2>Create your account</h2>
+ <button class="btn google full" onclick="oauth('google')">Sign up with Google</button>
+ <button class="btn discord full" onclick="oauth('discord')">Sign up with Discord</button>
+ <div class="or">or with email</div>
+ <form class="stack" onsubmit="event.preventDefault();register()">
+  <label for="r-name">Full name</label><input id="r-name" autocomplete="name" maxlength="60" required>
+  <label for="r-email">Email</label><input id="r-email" type="email" autocomplete="email" required>
+  <label for="r-pass">Password</label><input id="r-pass" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+  <label for="r-pass2">Confirm password</label><input id="r-pass2" type="password" autocomplete="new-password" minlength="8" required>
+  <button class="btn pri full">Create account</button>
+ </form>
+ <p class="small">Already registered? <a href="#signin">Sign in</a></p>
+</section>
+
+<section id="v-forgot" class="card narrow hidden stack">
+ <h2>Reset your password</h2>
+ <label for="f-email">Email</label><input id="f-email" type="email" autocomplete="email">
+ <button class="btn pri full" onclick="forgot()">Send reset link</button>
+ <p class="small"><a href="#signin">Back to sign in</a></p>
+</section>
+
+<section id="v-newpass" class="card narrow hidden stack">
+ <h2>Choose a new password</h2>
+ <input id="np-pass" type="password" minlength="8" autocomplete="new-password" placeholder="New password">
+ <button class="btn pri full" onclick="newpass()">Save password</button>
+</section>
+
+<section id="v-dash" class="hidden">
+ <div class="card" style="margin:20px 0">
+  <h2 id="hello">Welcome</h2>
+  <div id="guestnote" class="notice hidden">You're playing as a guest. <a href="#register">Create an account</a> to keep your name and games on any device.</div>
+ </div>
+ <div class="grid2">
+  <div class="card stack">
+   <h2>Start a game</h2>
+   <label for="c-max">Players</label>
+   <select id="c-max"><option value="4">Up to 4 players</option><option value="3">3 players</option></select>
+   <button class="btn grn full" onclick="createGame()">Create room</button>
+   <p class="small mut">You'll get a room code and link to send to your friends.</p>
+  </div>
+  <div class="card stack">
+   <h2>Join a game</h2>
+   <label for="j-code">Room code</label><input id="j-code" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;letter-spacing:.2em;font-weight:700" onkeydown="if(event.key=='Enter')joinGame()">
+   <button class="btn pri full" onclick="joinGame()">Join</button>
+  </div>
+ </div>
+ <div class="card" style="margin-top:18px">
+  <h2>Your games</h2>
+  <ul class="games" id="mygames"><li class="mut">Loading…</li></ul>
+ </div>
+ <div class="card stack" style="margin-top:18px">
+  <h2>Your name in games</h2>
+  <div class="row"><input id="d-name" maxlength="20" style="flex:1;width:auto"><button class="btn" onclick="saveName()">Save</button></div>
+ </div>
+</section>
+</main>
+<script>
+const params = new URLSearchParams(location.search);
+const JOIN = (params.get('join') || '').toUpperCase();
+let USER = null;
+const VIEWS = ['setup','land','guest','signin','register','forgot','newpass','dash'];
+function show(v) {
+  VIEWS.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
+  $('hdr').innerHTML = USER
+    ? `<span class="small">${esc(nameOf(USER))}${USER.is_anonymous ? ' (guest)' : ''}</span><button class="btn ghost" onclick="signout()">Sign out</button>`
+    : (v === 'land' ? '' : '<a class="btn ghost" href="#">Home</a>');
+}
+function route() {
+  if (!CONFIGURED) return show('setup');
+  const h = location.hash.slice(1);
+  if (h === 'newpass') return show('newpass');
+  if (USER) {
+    if (h === 'register' && USER.is_anonymous) return show('register');
+    if (JOIN) return joinGame(JOIN);
+    show('dash'); loadDash(); return;
+  }
+  show(['guest','signin','register','forgot'].includes(h) ? h : 'land');
+}
+const back = () => siteUrl('index.html' + (JOIN ? '?join=' + JOIN : ''));
+
+async function guest() {
+  const name = $('g-name').value.trim();
+  if (!name) return toast('Pick a name first', 1);
+  const { error } = await sb.auth.signInAnonymously({ options: { data: { name } } });
+  if (error) toast(errMsg(error), 1);
+}
+async function oauth(provider) {
+  const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: back() } });
+  if (error) toast(errMsg(error), 1);
+}
+async function signin() {
+  const { error } = await sb.auth.signInWithPassword({ email: $('si-email').value.trim(), password: $('si-pass').value });
+  if (error) toast(errMsg(error), 1);
+}
+async function register() {
+  const full_name = $('r-name').value.trim(), email = $('r-email').value.trim(), password = $('r-pass').value;
+  if (password !== $('r-pass2').value) return toast("Passwords don't match", 1);
+  const name = full_name.split(' ')[0].slice(0, 20);
+  let res;
+  if (USER && USER.is_anonymous) res = await sb.auth.updateUser({ email, password, data: { full_name, name } }, { emailRedirectTo: back() });
+  else res = await sb.auth.signUp({ email, password, options: { data: { full_name, name }, emailRedirectTo: back() } });
+  if (res.error) return toast(errMsg(res.error), 1);
+  if (!res.data.session && !(USER && USER.is_anonymous)) toast('Check your email to confirm your account.');
+  else { toast('Account saved'); location.hash = ''; }
+}
+async function forgot() {
+  const { error } = await sb.auth.resetPasswordForEmail($('f-email').value.trim(), { redirectTo: siteUrl('index.html#newpass') });
+  toast(error ? errMsg(error) : 'If that email has an account, a reset link is on its way.', !!error);
+}
+async function newpass() {
+  const { error } = await sb.auth.updateUser({ password: $('np-pass').value });
+  if (error) return toast(errMsg(error), 1);
+  toast('Password updated'); location.hash = ''; route();
+}
+async function signout() { await sb.auth.signOut(); location.hash = ''; }
+
+async function loadDash() {
+  $('hello').textContent = 'Welcome, ' + nameOf(USER);
+  $('guestnote').classList.toggle('hidden', !USER.is_anonymous);
+  $('d-name').value = nameOf(USER);
+  const { data, error } = await sb.from('games').select('id,code,status,players,updated_at').order('updated_at', { ascending: false }).limit(20);
+  if (error) { $('mygames').innerHTML = `<li class="mut">${esc(errMsg(error))}</li>`; return; }
+  $('mygames').innerHTML = data.length ? data.map(g => `<li><span><b>${g.code}</b> · ${g.players.map(p => esc(p.name)).join(', ')}</span>
+    <span class="row"><span class="pill ${g.status}">${g.status === 'lobby' ? 'waiting' : g.status}</span><a class="btn" href="game.html?code=${g.code}">Open</a></span></li>`).join('')
+    : '<li class="mut">No games yet. Create one or join a friend’s.</li>';
+}
+async function createGame() {
+  const { data, error } = await sb.rpc('create_game', { p_max: +$('c-max').value });
+  if (error) return toast(errMsg(error), 1);
+  location.href = 'game.html?code=' + data.code;
+}
+async function joinGame(code) {
+  code = (code || $('j-code').value).trim().toUpperCase();
+  if (!code) return toast('Enter a room code', 1);
+  const { data, error } = await sb.rpc('join_game', { p_code: code });
+  if (error) { history.replaceState(null, '', 'index.html'); toast(errMsg(error), 1); show('dash'); return loadDash(); }
+  location.href = 'game.html?code=' + data.code;
+}
+async function saveName() {
+  const name = $('d-name').value.trim().slice(0, 20);
+  if (!name) return;
+  const { data, error } = await sb.auth.updateUser({ data: { name } });
+  if (error) return toast(errMsg(error), 1);
+  USER = data.user; toast('Saved. New games will use this name.'); show('dash'); loadDash();
+}
+
+if (CONFIGURED) {
+  sb.auth.onAuthStateChange((ev, session) => {
+    USER = session ? session.user : null;
+    if (ev === 'PASSWORD_RECOVERY') { location.hash = 'newpass'; return show('newpass'); }
+    setTimeout(route);
+  });
+}
+addEventListener('hashchange', route);
+route();
+</script>
+</body></html>
