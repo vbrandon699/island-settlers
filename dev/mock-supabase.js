@@ -8,7 +8,7 @@ const me=()=>users[AS];
 const mem=g=>g.players.some(p=>p.uid==AS);
 function emit(row){bc.postMessage(row);subs.forEach(f=>f({eventType:'UPDATE',new:row}))}
 bc.onmessage=e=>subs.forEach(f=>f({eventType:'UPDATE',new:e.data}));
-function upd(id,fn){const a=db(),g=a.find(x=>x.id==id);const r=fn(g);put(a);if(r!==false)setTimeout(()=>emit(JSON.parse(JSON.stringify(g))),30);return g}
+function upd(id,fn){const a=db(),g=a.find(x=>x.id==id);const r=fn(g);put(a);if(r!==false){const c=JSON.parse(JSON.stringify(g));bc.postMessage(c);setTimeout(()=>subs.forEach(f=>f({eventType:"UPDATE",new:c})),30)};return g}
 const RPC={
  create_game:({p_max})=>{const a=db(),g={id:'g'+Date.now(),code:'T'+(Math.random()*1e4|0),host:AS,status:'lobby',players:[{uid:AS,name:me().user_metadata.name}],max_players:p_max,state:null,version:0,chat:[]};a.push(g);put(a);return g},
  join_game:({p_code})=>{const g=db().find(x=>x.code==p_code);if(!g)throw'No game with that code';if(mem(g))return g;if(g.status!='lobby')throw'That game has already started';
