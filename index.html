@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Island Settlers</title>
+<script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
 <link rel="stylesheet" href="site.css">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -9,45 +10,65 @@
 </head><body>
 <header class="top">
  <a class="logo" href="#"><svg viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2f8f4e" stroke="#f3e2b3" stroke-width="3"/><path d="M13 27V19L20 13L27 19V27Z" fill="#f0a020" stroke="#10202f" stroke-width="1.5"/></svg>Island Settlers</a>
- <div class="row" id="hdr"></div>
+ <nav class="row nav">
+  <a href="#">Home</a><a href="#how">How to Play</a>
+  <span class="row" id="hdr"></span>
+  <button class="icon" id="themebtn" aria-label="Switch light or dark mode" onclick="toggleTheme()"></button>
+ </nav>
 </header>
 <main class="wrap">
 
 <div id="v-setup" class="card narrow hidden"><h2>Almost there</h2><p>This site isn't connected to its database yet. Open <code>config.js</code> and fill in your Supabase URL and key, as described in the setup guide.</p></div>
 
 <section id="v-land" class="hidden">
- <div class="hero">
-  <div>
-   <h1>Settle the island with friends, wherever they are.</h1>
-   <p>Gather resources, trade with rivals, build roads and towns, and race to 10 points. Make a room, share the code, and play together in your browsers.</p>
-   <div class="row" style="margin-top:20px">
-    <a class="btn pri" href="#guest">Play as guest</a>
-    <a class="btn ghost" href="#signin">Sign in</a>
-    <a class="btn ghost" href="#register">Create account</a>
-   </div>
+ <div class="welcome">
+  <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2f8f4e" stroke="#f3e2b3" stroke-width="2.5"/><path d="M13 27V19L20 13L27 19V27Z" fill="#f0a020" stroke="#10202f" stroke-width="1.5"/></svg>
+  <h1>Welcome to Island Settlers</h1>
+  <p class="lead">Gather resources, trade with rivals, and build your way to 10 points. Play with friends anywhere, right in your browser.</p>
+ </div>
+ <div class="choices">
+  <div class="card choice rec">
+   <span class="badge">Recommended</span>
+   <h2>Play as guest</h2>
+   <ul class="ticks"><li>Jump into a game in seconds</li><li>No email or password needed</li><li>Turn it into a full account any time</li></ul>
+   <label for="g-name">Your name</label>
+   <div class="row"><input id="g-name" maxlength="20" placeholder="e.g. Sam" style="flex:1;width:auto" onkeydown="if(event.key=='Enter')guest()"><button class="btn pri" onclick="guest()">Play now</button></div>
   </div>
-  <svg viewBox="-145 -135 290 270" aria-hidden="true">
-   <g stroke="#f3e2b3" stroke-width="3">
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#2f7d32" transform="translate(-46 -78)"/>
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#f0c33c" transform="translate(46 -78)"/>
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#c8581c" transform="translate(-92 0)"/>
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#a6d04a"/>
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#8e969f" transform="translate(92 0)"/>
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#f0c33c" transform="translate(-46 78)"/>
-    <polygon points="0,-52 45,-26 45,26 0,52 -45,26 -45,-26" fill="#2f7d32" transform="translate(46 78)"/>
-   </g>
-   <circle r="16" fill="#fffaf0" stroke="#8a7a50"/><text y="6" text-anchor="middle" font-size="17" font-weight="700" fill="#c01818">8</text>
-  </svg>
+  <div class="card choice">
+   <h2>Create a free account</h2>
+   <ul class="ticks"><li>Keep your name and games on any device</li><li>Sign up with Google, Discord, or email</li><li>Come back to unfinished games later</li></ul>
+   <a class="btn grn full" href="#register">Create account</a>
+   <p class="small mut center">Already have an account? <a href="#signin">Sign in</a></p>
+  </div>
  </div>
 </section>
 
-<section id="v-guest" class="card narrow hidden stack">
- <h2>Play as a guest</h2>
- <p class="mut small">No account needed. You can create one later to keep your name and games.</p>
- <label for="g-name">Your name</label><input id="g-name" maxlength="20" placeholder="e.g. Sam">
- <button class="btn pri full" onclick="guest()">Continue</button>
- <p class="small mut">Already have an account? <a href="#signin">Sign in</a></p>
+<section id="v-how" class="hidden">
+ <div class="card how">
+  <h1>How to play</h1>
+  <p class="lead2">Three or four players settle a hex island. Everyone collects resources from the land around their towns, trades, and builds. The first player to reach <b>10 points</b> on their own turn wins.</p>
+  <h3>1. Setup</h3>
+  <p>Each player places a settlement and a road, then the order reverses and everyone places a second pair. Your second settlement pays you one of each resource touching it.</p>
+  <h3>2. On your turn</h3>
+  <ol><li><b>Roll the dice.</b> Every hex showing that number pays its resource to each settlement (1 card) and city (2 cards) on its corners.</li>
+  <li><b>Trade.</b> Offer a deal to other players, or trade with the bank at 4 to 1. Harbors improve that to 3 to 1, or 2 to 1 for their resource.</li>
+  <li><b>Build</b> as much as you can afford, then end your turn.</li></ol>
+  <h3>3. Building costs</h3>
+  <table class="costs"><tr><td>Road</td><td>🌲 🧱</td><td>Connects your network</td></tr>
+  <tr><td>Settlement</td><td>🌲 🧱 🐑 🌾</td><td>1 point. Must be 2 roads from any other town</td></tr>
+  <tr><td>City</td><td>🌾🌾 ⛰️⛰️⛰️</td><td>2 points. Upgrades a settlement and doubles its income</td></tr>
+  <tr><td>Development card</td><td>🐑 🌾 ⛰️</td><td>A surprise from the deck</td></tr></table>
+  <h3>4. Rolling a 7</h3>
+  <p>Nobody collects. Anyone holding more than 7 cards discards half. The roller then moves the bandit to a new hex, which stops that hex from paying out, and steals a random card from a player next to it.</p>
+  <h3>5. Development cards</h3>
+  <ul><li><b>Soldier:</b> move the bandit and steal a card.</li><li><b>Road Crew:</b> build 2 roads for free.</li><li><b>Bountiful Harvest:</b> take any 2 resources from the bank.</li><li><b>Market Grab:</b> name a resource and every other player gives you all of theirs.</li><li><b>Victory Point:</b> worth 1 point, kept secret until it wins you the game.</li></ul>
+  <p class="small mut">You can play one card per turn, and not on the turn you bought it.</p>
+  <h3>6. Bonus points</h3>
+  <p><b>Longest Road</b> (2 points) goes to the first player with an unbroken road of 5 or more. <b>Strongest Army</b> (2 points) goes to the first player to play 3 Soldiers. Both move to whoever beats the current holder.</p>
+  <p style="margin-top:20px"><a class="btn pri" href="#">Start playing</a></p>
+ </div>
 </section>
+
 
 <section id="v-signin" class="card narrow hidden stack">
  <h2>Sign in</h2>
@@ -59,7 +80,7 @@
   <label for="si-pass">Password</label><input id="si-pass" type="password" autocomplete="current-password" required>
   <button class="btn pri full">Sign in</button>
  </form>
- <p class="small"><a href="#forgot">Forgot password?</a> · <a href="#register">Create an account</a> · <a href="#guest">Play as guest</a></p>
+ <p class="small"><a href="#forgot">Forgot password?</a> · <a href="#register">Create an account</a> · <a href="#">Play as guest</a></p>
 </section>
 
 <section id="v-register" class="card narrow hidden stack">
@@ -119,30 +140,43 @@
  </div>
 </section>
 </main>
+<footer class="foot"><div class="wrap fcols">
+ <div><b>Island Settlers</b><p class="small">A friendly island-building board game for 3 to 4 players.</p></div>
+ <div><b>Play</b><a href="#">Home</a><a href="#how">How to Play</a><a href="#register">Create account</a></div>
+ <div><b>Project</b><a href="https://github.com/vbrandon699/island-settlers">Source on GitHub</a></div>
+</div><p class="small center copy">© 2026 Island Settlers</p></footer>
 <script>
 const params = new URLSearchParams(location.search);
 const JOIN = (params.get('join') || '').toUpperCase();
 let USER = null;
-const VIEWS = ['setup','land','guest','signin','register','forgot','newpass','dash'];
+const VIEWS = ['setup','land','how','signin','register','forgot','newpass','dash'];
 function show(v) {
   VIEWS.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
   $('hdr').innerHTML = USER
-    ? `<span class="small">${esc(nameOf(USER))}${USER.is_anonymous ? ' (guest)' : ''}</span><button class="btn ghost" onclick="signout()">Sign out</button>`
-    : (v === 'land' ? '' : '<a class="btn ghost" href="#">Home</a>');
+    ? `<a href="#dash">Dashboard</a><span class="who">${esc(nameOf(USER))}${USER.is_anonymous ? ' (guest)' : ''}</span><button class="btn ghost sm" onclick="signout()">Sign out</button>`
+    : '<a href="#signin">Sign in</a><a class="btn pri sm" href="#register">Register</a>';
+  $('themebtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
+  scrollTo(0, 0);
 }
 function route() {
   if (!CONFIGURED) return show('setup');
   const h = location.hash.slice(1);
   if (h === 'newpass') return show('newpass');
+  if (h === 'how') return show('how');
   if (USER) {
     if (h === 'register' && USER.is_anonymous) return show('register');
     if (JOIN) return joinGame(JOIN);
     show('dash'); loadDash(); return;
   }
-  show(['guest','signin','register','forgot'].includes(h) ? h : 'land');
+  show(['signin','register','forgot'].includes(h) ? h : 'land');
 }
 const back = () => siteUrl('index.html' + (JOIN ? '?join=' + JOIN : ''));
 
+function toggleTheme() {
+  const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = t; localStorage.setItem('theme', t);
+  $('themebtn').textContent = t === 'dark' ? '☀️' : '🌙';
+}
 async function guest() {
   const name = $('g-name').value.trim();
   if (!name) return toast('Pick a name first', 1);
