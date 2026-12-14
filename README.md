@@ -50,3 +50,9 @@ On the dashboard, **Test game (one device)** starts a game where you control eve
 It switches automatically to whoever needs to act (discarding on a 7, answering a trade offer, then the current player),
 or you can pick a seat yourself. Test games are kept in this browser only and never touch Supabase.
 Direct link: `game.html?test=4` (3 to 6 players; add `&exp=1` for the expansion with 3 or 4; 5 and 6 are always the expansion).
+
+## Making updates show up
+GitHub Pages lets browsers cache pages for up to 10 minutes. Each time you change the site, bump the number in
+`version.json` and the matching `BUILD="…"` at the top of `index.html` and `game.html` (all three must agree).
+Open pages that see a newer `version.json` reload themselves once with a fresh copy.
+Also bump `?v=` on `site.css` / `common.js` in `index.html` when those files change.
