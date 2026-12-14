@@ -1,6 +1,6 @@
 # Island Settlers (online)
 
-A browser board game for 3 to 6 players (5 or 6 players use a larger island and the special building phase). Friends join a room by code or link and play from their own devices.
+A browser board game for 3 to 6 players ("Up to 4 players" rooms play the original game; "Up to 6 players" rooms play the expansion with a larger island and the special building phase). Friends join a room by code or link and play from their own devices.
 Each player sees only their own hand, only the current player can act, and the board updates live for everyone.
 
 Files: `index.html` (home, sign in, sign up, dashboard), `game.html` (lobby and game), `schema.sql` (database),
