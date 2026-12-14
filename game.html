@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Island Settlers</title>
-<script>const BUILD="11";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
+<script>const BUILD="12";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>const _t=localStorage.getItem("theme");if(_t)document.documentElement.dataset.theme=_t</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -72,6 +72,27 @@ h3,h4{margin:0 0 8px}input{font:inherit;padding:6px;margin:3px 0;width:100%}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#10202f;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:20;pointer-events:none}#toast.show{opacity:1}
 .lnk{color:#9cc8ff}#B .me{margin-left:auto;opacity:.8}
 @media(max-width:820px){#app{display:flex;flex-direction:column;height:auto}#M{height:62vh}#L{position:static;width:auto;padding:8px;flex-direction:row;flex-wrap:wrap;pointer-events:auto;background:var(--pn)}#L button{background:var(--bd)}#B{min-height:64px}}
+#mo>div.rc{padding:0;width:min(980px,96vw);max-width:96vw;--rk:color-mix(in srgb,var(--bd) 40%,var(--pn))}
+.rhd{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--bd)}.rhd h3{margin:0;font-size:22px;display:flex;align-items:center;gap:10px}.rhd h3 svg{width:22px;height:22px;color:#60a5fa}
+.rhd>span{display:flex;gap:8px;align-items:center}.rx{background:none;box-shadow:none;font-size:26px;line-height:1;padding:0 6px;opacity:.7}.rx:hover{opacity:1}.rdb{padding:6px 12px}
+.rtabs{display:flex;gap:4px;padding:0 22px;border-bottom:1px solid var(--bd);overflow-x:auto}.rtabs button{background:none;box-shadow:none;border-radius:0;padding:12px 12px;display:flex;align-items:center;gap:6px;white-space:nowrap;opacity:.7;border-bottom:2px solid transparent}
+.rtabs button:hover{opacity:1}.rtabs button.on{opacity:1;color:#60a5fa;border-bottom-color:#60a5fa;font-weight:600}.rtabs button:active{transform:none}
+.rbd{padding:22px;display:flex;flex-direction:column;gap:22px}
+.rcard{background:var(--rk);border-radius:10px;padding:20px 24px}.rcard h4{margin:0 0 14px;font-size:17px}
+.rwin{display:flex;justify-content:space-between;align-items:center}.rwin .rnm b{font-size:17px}.rwin .rnm small{display:block;opacity:.65}
+.rtl{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px}.rt1{padding:16px}.rt1 small{display:block;opacity:.65;font-size:13px}.rt1 b{display:block;font-size:20px;margin:4px 0 2px;overflow-wrap:anywhere}
+.rdot{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;border:1px solid #0005}.rdot.big{width:34px;height:34px}.rwin .rdot.big{width:48px;height:48px}
+.rnm{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.rrk{display:flex;align-items:center;gap:12px;padding:6px 0}.rno{width:30px;font-size:17px;opacity:.55;font-weight:600}.rpn{flex:1;min-width:0}.rpn b{display:block;font-weight:500}.rpn small{opacity:.6;font-size:12px}.rrk>b{font-size:15px}
+.rtw{overflow-x:auto}.rtb{border-collapse:collapse;width:100%;font-size:13px}.rtb th{text-align:right;font-weight:500;opacity:.65;padding:6px 10px;white-space:nowrap}.rtb th:first-child,.rtb td:first-child{text-align:left;padding-left:0}
+.rtb td{text-align:right;padding:8px 10px;border-top:1px solid color-mix(in srgb,var(--tx) 12%,transparent);font-variant-numeric:tabular-nums;white-space:nowrap}
+.rch{display:flex;gap:8px;align-items:flex-end;height:190px}.rcol{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%}.rcol small{opacity:.75;font-size:11px}.rcol span{font-weight:600;font-size:13px}
+.rbar{flex:1;width:100%;max-width:38px;position:relative}.rbar i{position:absolute;left:0;right:0;bottom:0;background:#f0a020;border-radius:4px 4px 0 0}.rbar u{position:absolute;left:-3px;right:-3px;height:2px;background:var(--tx);opacity:.85}
+.rcol:hover .rbar i{filter:brightness(1.15)}.rnote{display:block;opacity:.6;margin-top:10px}
+.rlg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;margin:-4px 0 12px;opacity:.85}.rlg span{display:flex;align-items:center;gap:5px}.rlg i{width:10px;height:10px;border-radius:2px}
+.rsr{display:grid;grid-template-columns:150px 1fr 40px;align-items:center;gap:12px;padding:5px 0}.rsr .rnm{overflow:hidden;text-overflow:ellipsis}.rsr>b{text-align:right}
+.rst{display:flex;gap:2px;height:14px}.rst i{height:100%}.rst i:first-child{border-radius:4px 0 0 4px}.rst i:last-child{border-radius:0 4px 4px 0}.rst i:only-child{border-radius:4px}
+@media(max-width:600px){.rtl{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.rbd{padding:14px;gap:14px}.rcard{padding:14px}.rhd{padding:14px}.rhd h3{font-size:18px}.rsr{grid-template-columns:90px 1fr 32px}.rdb{display:none}}
 </style></head><body>
 <div id="app"><div id="L"></div><div id="M"><svg id="sv" viewBox="-310 -310 620 620"></svg><svg id="fx" viewBox="-310 -310 620 620"><g id="rb"></g><g id="fl"></g></svg><div id="bl"><div id="bk" class="cl"></div><div id="ds"></div></div><div id="bn"></div><div id="dice" role="button" tabindex="0" aria-label="Roll dice" onclick="rollClick()" onkeydown="if(event.key=='Enter'||event.key==' ')rollClick()"><div class="die d1"></div><div class="die d2"></div><div id="dt"></div><button id="mu" aria-label="Toggle sound" onclick="event.stopPropagation();MUTE=!MUTE;this.textContent=MUTE?'🔇':'🔊'">🔊</button></div></div><div id="R"><section class="pn"><h4>Players <small id="room" style="opacity:.6;font-weight:400"></small></h4><div id="pl"></div></section><section class="pn lgp" id="lgp"><div class="hd"><h4>Event Log</h4><span><select id="lf" aria-label="Filter events" onchange="rlog()"><option value="all">All</option><option value="roll">Rolls</option><option value="res">Resources</option><option value="bld">Building</option></select> <button aria-label="Expand log" onclick="$('R').classList.toggle('big')">+</button></span></div><div id="evc"></div><div id="lg"></div></section><section class="pn lgp"><h4>Chat</h4><div id="ch"></div><div class="ci"><input id="ci" placeholder="Type your message…" maxlength="200" onkeydown="if(event.key=='Enter')send()"><button aria-label="Send" onclick="send()">➤</button></div></section></div><div id="B"></div></div>
 <div id="mo"><div id="mc"></div></div>
@@ -89,8 +110,10 @@ const rep=(t,n)=>Array(n).fill(t),zero=()=>({wood:0,brick:0,sheep:0,wheat:0,ore:
 const sum=o=>R5.reduce((a,r)=>a+o[r],0),rd=v=>Math.round(v*10)/10;
 const cur=()=>G.P[G.t],nm=p=>`<span class="tag" style="background:${p.c};color:${fg(p.c)}">${p.n}</span>`;
 const fmt=o=>R5.filter(r=>o[r]).map(r=>o[r]+EM[r]).join(' ');
+// Per-player game stats for the post-game recap, kept on each player (p.s) so they survive seat reordering.
+const ST=p=>p.s||(p.s={}),inc=(p,k,n=1)=>{const s=ST(p);s[k]=(s[k]||0)+n},incK=(p,k,x,n=1)=>{const s=ST(p);s[k]=s[k]||{};s[k][x]=(s[k][x]||0)+n};
 const lg=m=>{G.log.unshift(m);G.evn=(G.evn||0)+1;G.log.length=Math.min(G.log.length,80)};
-const modal=h=>{$('mc').innerHTML=h;$('mo').style.display='flex'},closeM=()=>$('mo').style.display='none';
+const modal=(h,c)=>{$('mc').className=c||'';$('mc').innerHTML=h;$('mo').style.display='flex'},closeM=()=>$('mo').style.display='none';
 
 // 3-4 players: classic 19-hex island. 5-6 players: the 30-hex expansion island (columns 3-4-5-6-5-4-3, laid sideways),
 // with 2 deserts, 28 number tokens, 11 harbors, 24 of each resource, 34 development cards and a Special Building Phase.
@@ -126,7 +149,7 @@ function newGame(names,big){big=!!big;
   bank:big?{wood:24,brick:24,sheep:24,wheat:24,ore:24}:{wood:19,brick:19,sheep:19,wheat:19,ore:19},log:[],dice:null,long:null,army:null,win:null,rl:rep(0,n),
   deck:sh(big?[...rep('knight',20),...rep('vp',5),...rep('road',3),...rep('yop',3),...rep('mono',3)]:[...rep('knight',14),...rep('vp',5),...rep('road',2),...rep('yop',2),...rep('mono',2)]),
   P:names.map((n,i)=>({n,c:COL[i],res:zero(),dev:[],k:0,cnt:{road:0,settle:0,city:0}}))};
- for(const k in V)V[k].nb=[...V[k].nb];G.rollN=0;
+ for(const k in V)V[k].nb=[...V[k].nb];G.rollN=0;G.t0=Date.now();
  lg('Game started. Everyone rolls for turn order: highest roll goes first.');return G;
 }
 const vp=(p,i,hid)=>p.cnt.settle+2*p.cnt.city+(G.long==i?2:0)+(G.army==i?2:0)+(hid?p.dev.filter(d=>d.t=='vp').length:0);
@@ -141,11 +164,11 @@ function spots(){const m=G.mode,s={v:[],e:[],h:[]},p=cur();
  if(m=='road'&&p.cnt.road<15)for(const i in G.E)eOK(i)&&s.e.push(i);
  if(m=='rob')G.H.forEach((h,i)=>i!=G.rob&&s.h.push(i));return s}
 function click(a,i){const p=cur(),m=G.mode,setup=G.phase=='setup';
- if(a=='v'&&m=='settle'){G.V[i].b={p:G.t,city:0};ring(G.V[i].x,G.V[i].y,p.c);p.cnt.settle++;
-  if(setup){G.last=i;G.mode='road';if(G.si>=G.P.length)G.V[i].hx.forEach(h=>{const t=G.H[h].t;if(t!='desert'){p.res[t]++;G.bank[t]--}})}
+ if(a=='v'&&m=='settle'){G.V[i].b={p:G.t,city:0};ring(G.V[i].x,G.V[i].y,p.c);p.cnt.settle++;inc(p,'settle');
+  if(setup){G.last=i;G.mode='road';if(G.si>=G.P.length)G.V[i].hx.forEach(h=>{const t=G.H[h].t;if(t!='desert'){p.res[t]++;G.bank[t]--;inc(p,'start')}})}
   else{pay(p,'settle');G.mode=null}lg(nm(p)+' built a settlement')}
- else if(a=='v'&&m=='city'){G.V[i].b.city=1;ring(G.V[i].x,G.V[i].y,p.c);p.cnt.settle--;p.cnt.city++;pay(p,'city');G.mode=null;lg(nm(p)+' built a city')}
- else if(a=='e'&&m=='road'){G.E[i].p=G.t;ring((G.V[G.E[i].a].x+G.V[G.E[i].b].x)/2,(G.V[G.E[i].a].y+G.V[G.E[i].b].y)/2,p.c);p.cnt.road++;lg(nm(p)+' built a road');
+ else if(a=='v'&&m=='city'){G.V[i].b.city=1;inc(p,'city');ring(G.V[i].x,G.V[i].y,p.c);p.cnt.settle--;p.cnt.city++;pay(p,'city');G.mode=null;lg(nm(p)+' built a city')}
+ else if(a=='e'&&m=='road'){G.E[i].p=G.t;ring((G.V[G.E[i].a].x+G.V[G.E[i].b].x)/2,(G.V[G.E[i].a].y+G.V[G.E[i].b].y)/2,p.c);p.cnt.road++;inc(p,'road');lg(nm(p)+' built a road');
   if(setup){G.si++;if(G.si>=G.ord.length){G.phase='roll';G.t=0;G.mode=null}else{G.t=G.ord[G.si];G.mode='settle'}}
   else if(G.free){G.free--;if(!G.free||!spots().e.length){G.free=0;G.mode=null}}else{pay(p,'road');G.mode=null}}
  else if(a=='h'&&m=='rob')moveRob(+i);
@@ -156,7 +179,7 @@ function rl(pi){let best=0;const dfs=(v,used,len)=>{best=Math.max(best,len);
  Object.values(G.E).filter(e=>e.p==pi).forEach(e=>{dfs(e.a,new Set(),0);dfs(e.b,new Set(),0)});return best}
 function awards(){G.rl=G.P.map((_,i)=>rl(i));const m=Math.max(...G.rl);
  if(m>=5){const c=G.rl.map((l,i)=>l==m?i:-1).filter(i=>i>=0);if(!c.includes(G.long))G.long=c.length==1?c[0]:null}else G.long=null}
-function chk(){if(G.win==null&&G.phase!='sbp'&&vp(cur(),G.t,1)>=10)G.win=G.t}
+function chk(){if(G.win==null&&G.phase!='sbp'&&vp(cur(),G.t,1)>=10){G.win=G.t;G.tEnd=Date.now()}}
 const myTurn=()=>G&&G.t==ME&&G.win==null;
 const canRoll=()=>myTurn()&&(G.phase=='roll'||G.phase=='order')&&!G.mode&&!G.rolling;
 function rollClick(){if(canRoll())roll()}
@@ -171,12 +194,62 @@ function rds(){const st=G.stats||{},tot=Object.values(st).reduce((a,b)=>a+b,0),e
  $('ds').className=DS?'':'cl';$('ds').innerHTML=DS?`<div class="dh"><b>DICE STATS</b><span>${tot} rolls <button aria-label="Close" onclick="DS=0;rds()">×</button></span></div>`+[...Array(11)].map((_,i)=>{const n=i+2,c=st[n]||0;return `<div class="sr"><span>${n}</span><div class="sb"><i style="width:${c/mx*100}%"></i><u style="left:${ex(n)/mx*100}%"></u></div><span>${c}</span></div>`}).join('')+'<small>Bars: rolled · line: expected</small>':'<button onclick="DS=1;rds()">📊 Dice stats</button>'}
 let BK=0;
 function rbk(){$('bk').className=BK?'':'cl';$('bk').innerHTML=BK?`<div class="dh"><b>BANK</b><span><button aria-label="Close" onclick="BK=0;rbk()">×</button></span></div>`+R5.map(r=>`<div class="bkr"><span><i style="background:${TC[r]}"></i>${EM[r]} ${r}</span><b>${G.bank[r]}</b></div>`).join('')+`<div class="bkr"><span>📜 dev cards</span><b>${G.deck.length}</b></div>`:'<button onclick="BK=1;rbk()">🏦 Bank</button>'}
+// ===================== Post-game recap =====================
+let RT=0;
+const RI=d=>`<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const RTABS=[['Overview','<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4"/>'],
+ ['Dice Stats','<rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="currentColor"/><circle cx="15" cy="15" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/>'],
+ ['Resources','<path d="M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>'],
+ ['Building','<path d="M3 11l9-7 9 7M5 10v10h14V10M10 20v-6h4v6"/>'],
+ ['Trading','<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'],
+ ['Combat','<path d="M4 4l11 11M4 4h4M4 4v4M20 4L9 15M20 4h-4M20 4v4M6 15l3 3M18 15l-3 3M5 19l2-2M19 19l-2-2"/>'],
+ ['Cards','<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>']];
+const SV=(p,k)=>(p.s&&p.s[k])||0,SK=(p,k)=>(p.s&&p.s[k])||{},sv0=o=>Object.values(o).reduce((a,b)=>a+b,0);
+const rdot=(p,big)=>`<i class="rdot${big?' big':''}" style="background:${p.c}"></i>`;
+const rname=p=>`<span class="rnm">${rdot(p)}${p.n}</span>`;
+const tile=(l,v,sub)=>`<div class="rcard rt1"><small>${l}</small><b>${v}</b>${sub?`<small>${sub}</small>`:''}</div>`;
+const tiles=a=>`<div class="rtl">${a.join('')}</div>`;
+// Leader by a stat: "Name (n)", or a tie list, or "Nobody" when it's 0 for all.
+function lead(f,unit){const v=G.P.map(f),m=Math.max(...v);if(!m)return['Nobody',''];const w=G.P.filter((_,i)=>v[i]==m);return[w.map(p=>p.n).join(' & '),m+(unit?' '+unit:'')]}
+function rtab(title,cols,rowf){const ord=rank();
+ return `<div class="rcard"><h4>${title}</h4><div class="rtw"><table class="rtb"><thead><tr><th>Player</th>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${ord.map(i=>`<tr><td>${rname(G.P[i])}</td>${rowf(G.P[i],i).map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>`}
+const rank=()=>G.P.map((_,i)=>i).sort((a,b)=>(b==G.win)-(a==G.win)||vp(G.P[b],b,1)-vp(G.P[a],a,1));
+function vpWhy(p,i){const a=[],n=p.dev.filter(d=>d.t=='vp').length;
+ if(p.cnt.settle)a.push(p.cnt.settle+' settlement'+(p.cnt.settle>1?'s':''));if(p.cnt.city)a.push(p.cnt.city+' cit'+(p.cnt.city>1?'ies':'y'));
+ if(G.long==i)a.push('Longest Road');if(G.army==i)a.push('Strongest Army');if(n)a.push(n+' VP card'+(n>1?'s':''));return a.join(' · ')}
+function recap(t){if(t!=null)RT=t;const w=G.win!=null?G.P[G.win]:null,turns=sv0(G.stats||{}),tab=RT;let b='';
+ if(tab==0){const ms=G.t0&&G.tEnd?G.tEnd-G.t0:0,min=Math.round(ms/60000);
+  b=(w?`<div class="rcard rwin"><div><h4>Game Winner</h4><div class="rnm">${rdot(w,1)}<span><b>${w.n}</b><small>${vp(w,G.win,1)} Victory Points</small></span></div></div><svg class="trophy" width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#f5c518" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${RTABS[0][1]}</svg></div>`:'')+
+  tiles([tile('Game Duration',ms?(min<1?'Under a minute':min>=60?`${Math.floor(min/60)} h ${min%60} min`:min+' minute'+(min>1?'s':'')):'—'),tile('Total Turns',turns)])+
+  `<div class="rcard"><h4>Final Rankings</h4>${rank().map((i,k)=>{const p=G.P[i];return `<div class="rrk"><span class="rno">#${k+1}</span>${rdot(p,1)}<span class="rpn"><b>${p.n}</b><small>${vpWhy(p,i)}</small></span><b>${vp(p,i,1)} VP</b></div>`}).join('')}</div>`}
+ if(tab==1){const st=G.stats||{},ex=n=>turns*(6-Math.abs(7-n))/36,mx=Math.max(1,...[...Array(11)].map((_,i)=>Math.max(st[i+2]||0,ex(i+2)))),top=[...Array(11)].map((_,i)=>i+2).sort((a,b)=>(st[b]||0)-(st[a]||0))[0];
+  b=tiles([tile('Total Rolls',turns),tile('Most Rolled',turns?top:'—',turns?`${st[top]} times`:''),tile('Sevens Rolled',st[7]||0,`expected ${ex(7).toFixed(1)}`)])+
+  `<div class="rcard"><h4>Roll Distribution</h4><div class="rch">${[...Array(11)].map((_,i)=>{const n=i+2,c=st[n]||0;return `<div class="rcol" title="${n}: rolled ${c} time${c==1?'':'s'}, expected ${ex(n).toFixed(1)}"><small>${c}</small><div class="rbar"><i style="height:${c/mx*100}%"></i><u style="bottom:${ex(n)/mx*100}%"></u></div><span>${n}</span></div>`}).join('')}</div><small class="rnote">Bars show how often each number was rolled. The thin line shows the expected count.</small></div>`+
+  rtab('Rolls by Player',['Rolls','Average','Sevens'],p=>{const r=SV(p,'rolls');return[r,r?(SV(p,'rollSum')/r).toFixed(1):'—',SV(p,'sevens')]})}
+ if(tab==2){const pr=p=>sv0(SK(p,'prod')),tot=G.P.reduce((a,p)=>a+pr(p),0),mx=Math.max(1,...G.P.map(pr)),rt=R5.map(r=>[r,G.P.reduce((a,p)=>a+(SK(p,'prod')[r]||0),0)]).sort((a,b)=>b[1]-a[1])[0],L=lead(pr,'cards');
+  b=tiles([tile('Cards Produced',tot),tile('Top Producer',L[0],L[1]),tile('Most Produced',tot?EM[rt[0]]+' '+rt[0]:'—',tot?rt[1]+' cards':'')])+
+  `<div class="rcard"><h4>Production by Resource</h4><div class="rlg">${R5.map(r=>`<span><i style="background:${TC[r]}"></i>${EM[r]} ${r}</span>`).join('')}</div>${rank().map(i=>{const p=G.P[i],o=SK(p,'prod');return `<div class="rsr">${rname(p)}<div class="rst">${R5.filter(r=>o[r]).map(r=>`<i style="width:${o[r]/mx*100}%;background:${TC[r]}" title="${p.n}: ${o[r]} ${r}"></i>`).join('')}</div><b>${pr(p)}</b></div>`}).join('')}</div>`+
+  rtab('Cards Gained and Lost',['Produced','Setup','Stolen','Monopoly','Year of Plenty','Discarded','Robbed','Blocked'],p=>[pr(p),SV(p,'start'),SV(p,'stole'),SV(p,'monoN'),SV(p,'yopN'),SV(p,'disc'),SV(p,'robbed')+SV(p,'monoLost'),SV(p,'blocked')])}
+ if(tab==3){const L1=lead(p=>SV(p,'road'),'roads'),L2=lead(p=>SV(p,'city'),'cities');
+  b=tiles([tile('Most Roads',L1[0],L1[1]),tile('Most Cities',L2[0],L2[1]),tile('Longest Road',G.long!=null?G.P[G.long].n:'Nobody',G.long!=null?G.rl[G.long]+' segments':'')])+
+  rtab('Buildings',['Roads','Settlements','Cities','Road length','Building VP'],(p,i)=>[SV(p,'road'),SV(p,'settle'),SV(p,'city'),G.rl[i]+(G.long==i?' ★':''),p.cnt.settle+2*p.cnt.city])}
+ if(tab==4){const tr=p=>SV(p,'bankT')+SV(p,'pT'),pt=G.P.reduce((a,p)=>a+SV(p,'pT'),0)/2,bt=G.P.reduce((a,p)=>a+SV(p,'bankT'),0),L=lead(tr,'trades');
+  b=tiles([tile('Player Trades',pt),tile('Bank &amp; Port Trades',bt),tile('Busiest Trader',L[0],L[1])])+
+  rtab('Trades',['Offers made','Player trades','Cards given','Cards received','Bank trades','Cards to / from bank','Top partner'],p=>{const wf=SK(p,'with'),k=Object.keys(wf).sort((a,b)=>wf[b]-wf[a])[0];return[SV(p,'offers'),SV(p,'pT'),SV(p,'pGive'),SV(p,'pGet'),SV(p,'bankT'),`${SV(p,'bankGive')} / ${SV(p,'bankGet')}`,k?`${k} (${wf[k]})`:'—']})}
+ if(tab==5){const L=lead(p=>SV(p,'robbed')+SV(p,'monoLost'),'cards'),L2=lead(p=>SV(p,'rob'),'moves');
+  b=tiles([tile('Strongest Army',G.army!=null?G.P[G.army].n:'Nobody',G.army!=null?G.P[G.army].k+' knights':''),tile('Bandit Mover',L2[0],L2[1]),tile('Most Robbed',L[0],L[1])])+
+  rtab('Bandit and Knights',['Knights played','Bandit moves','Steals','Times robbed','Cards discarded','Cards blocked'],(p,i)=>[p.k+(G.army==i?' ★':''),SV(p,'rob'),SV(p,'stole'),SV(p,'robbed'),SV(p,'disc'),SV(p,'blocked')])}
+ if(tab==6){const bo=G.P.reduce((a,p)=>a+SV(p,'devb'),0),pl=G.P.reduce((a,p)=>a+sv0(SK(p,'play')),0);
+  b=tiles([tile('Cards Bought',bo),tile('Cards Played',pl),tile('Left in Deck',G.deck.length)])+
+  rtab('Development Cards',['Bought','Knight','Road Building','Year of Plenty','Monopoly','VP cards','Unplayed'],p=>{const q=SK(p,'play');return[SV(p,'devb'),q.knight||0,q.road||0,q.yop||0,q.mono||0,p.dev.filter(d=>d.t=='vp').length,p.dev.filter(d=>d.t!='vp').length]})}
+ modal(`<div class="rhd"><h3>${RI('<path d="M3 3v18h18M8 16v-5M12 16V8M16 16v-3"/>')} Post-Game Statistics</h3><span><a href="index.html"><button class="rdb">Dashboard</button></a><button class="rx" aria-label="Close" onclick="closeM()">×</button></span></div>
+ <div class="rtabs" role="tablist">${RTABS.map(([l,ic],k)=>`<button role="tab" aria-selected="${k==tab}" class="${k==tab?'on':''}" onclick="recap(${k})">${RI(ic)}${l}</button>`).join('')}</div><div class="rbd">${b}</div>`,'rc')}
 let AC,MUTE=false;
 function ac(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume();return AC}
 function snd(){if(MUTE)return;try{const c=ac(),t=c.currentTime;for(let i=0;i<10;i++){const n=900,b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let j=0;j<n;j++)d[j]=(Math.random()*2-1)*Math.pow(1-j/n,2);const s=c.createBufferSource(),g=c.createGain(),f=c.createBiquadFilter();f.type='bandpass';f.frequency.value=1200+Math.random()*2500;g.gain.value=.5+Math.random()*.4;s.buffer=b;s.connect(f);f.connect(g);g.connect(c.destination);s.start(t+i*.08+Math.random()*.03)}}catch(e){}}
 function thump(){if(MUTE)return;try{const c=ac(),o=c.createOscillator(),g=c.createGain(),t=c.currentTime;o.frequency.setValueAtTime(180,t);o.frequency.exponentialRampToValueAtTime(60,t+.15);g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.2);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.22)}catch(e){}}
 function roll(){if(G.rolling)return;snd();G.rolling=true;$('dice').classList.add('rolling');render();let n=0;const iv=setInterval(()=>{drawDice(1+Math.random()*6|0,1+Math.random()*6|0);if(++n>8){clearInterval(iv);G.rolling=false;$('dice').classList.remove('rolling');rollDone()}},90)}
-function rollDone(){thump();const a=1+Math.random()*6|0,b=1+Math.random()*6|0,s=a+b;G.dice=[a,b];G.rollN=(G.rollN||0)+1;G.fx=null;if(G.phase=='order')return orderRoll(a,b);G.stats=G.stats||{};G.stats[s]=(G.stats[s]||0)+1;lg(`${nm(cur())} rolled <span class="ld">${String.fromCodePoint(0x267F+a)}</span><span class="ld">${String.fromCodePoint(0x267F+b)}</span>`);G.phase='main';
+function rollDone(){thump();const a=1+Math.random()*6|0,b=1+Math.random()*6|0,s=a+b;G.dice=[a,b];G.rollN=(G.rollN||0)+1;G.fx=null;if(G.phase=='order')return orderRoll(a,b);G.stats=G.stats||{};G.stats[s]=(G.stats[s]||0)+1;inc(cur(),'rolls');inc(cur(),'rollSum',s);if(s==7)inc(cur(),'sevens');lg(`${nm(cur())} rolled <span class="ld">${String.fromCodePoint(0x267F+a)}</span><span class="ld">${String.fromCodePoint(0x267F+b)}</span>`);G.phase='main';
  if(s==7){G.disq=G.P.map((p,i)=>sum(p.res)>7?i:-1).filter(i=>i>=0);discardNext()}else{produce(s);G.fx=FX;pop(s)}render()}
 // Opening roll: every player rolls once, highest goes first. Tied players roll again among themselves.
 // G.og = groups of players in rank order (a group of 2+ is still tied), G.oq = who still has to roll this round, G.or = their rolls.
@@ -194,37 +267,37 @@ function orderDone(){const ord=G.og.flat(),n=ord.length;
  if(G.seats){SEATS=G.seats;ME=SEATS.indexOf(UID)}
  lg('Turn order: '+G.P.map((p,i)=>`${i+1}. ${nm(p)}`).join(', '));lg(nm(cur())+' goes first. Place your first settlement.');render()}
 function produce(s){FX=[];const g={};
- G.H.forEach((h,i)=>{if(h.n!=s||i==G.rob)return;h.v.forEach(v=>{const b=G.V[v].b;if(b){FX.push([G.V[v].x,G.V[v].y,h.t,1+b.city,G.P[b.p].c]);g[h.t]=g[h.t]||{};g[h.t][b.p]=(g[h.t][b.p]||0)+1+b.city}})});
+ G.H.forEach((h,i)=>{if(h.n!=s)return;if(i==G.rob){h.v.forEach(v=>{const b=G.V[v].b;if(b)inc(G.P[b.p],'blocked',1+b.city)});return}h.v.forEach(v=>{const b=G.V[v].b;if(b){FX.push([G.V[v].x,G.V[v].y,h.t,1+b.city,G.P[b.p].c]);g[h.t]=g[h.t]||{};g[h.t][b.p]=(g[h.t][b.p]||0)+1+b.city}})});
  for(const r in g){const ps=Object.keys(g[r]),tot=ps.reduce((a,p)=>a+g[r][p],0);
   if(tot>G.bank[r]){if(ps.length>1){lg(`Bank is short of ${EM[r]}; nobody is paid`);continue}g[r][ps[0]]=G.bank[r]}
-  ps.forEach(p=>{G.P[p].res[r]+=g[r][p];G.bank[r]-=g[r][p];lg(`${nm(G.P[p])} receives <span class="ri" style="background:${TC[r]}">${EM[r]}</span> ×${g[r][p]}`)})}}
+  ps.forEach(p=>{incK(G.P[p],'prod',r,g[r][p]);G.P[p].res[r]+=g[r][p];G.bank[r]-=g[r][p];lg(`${nm(G.P[p])} receives <span class="ri" style="background:${TC[r]}">${EM[r]}</span> ×${g[r][p]}`)})}}
 function discardNext(){G.mode=G.disq.length?'discard':'rob'}
 function openDiscard(){const p=G.P[ME],need=sum(p.res)>>1;
  pick(`You rolled into a 7: discard ${need} of your ${sum(p.res)} cards`,{need,max:{...p.res},sync:'disc',ok:s=>{
-  if(!G.disq||!G.disq.includes(ME))return;const p=G.P[ME];R5.forEach(r=>{p.res[r]-=s[r];G.bank[r]+=s[r]});lg(nm(p)+' discarded '+need+' cards');G.disq=G.disq.filter(i=>i!=ME);discardNext()}})}
-function moveRob(i){G.rob=i;G.mode=null;lg(nm(cur())+' moved the bandit');ring(G.H[i].x,G.H[i].y,'#fff');
+  if(!G.disq||!G.disq.includes(ME))return;const p=G.P[ME];R5.forEach(r=>{p.res[r]-=s[r];G.bank[r]+=s[r]});inc(p,'disc',need);lg(nm(p)+' discarded '+need+' cards');G.disq=G.disq.filter(i=>i!=ME);discardNext()}})}
+function moveRob(i){G.rob=i;inc(cur(),'rob');G.mode=null;lg(nm(cur())+' moved the bandit');ring(G.H[i].x,G.H[i].y,'#fff');
  const vs=[...new Set(G.H[i].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&sum(G.P[b.p].res)>0).map(b=>b.p))];
  if(vs.length==1)steal(vs[0]);else if(vs.length)modal('<h3>Steal a card from</h3>'+vs.map(j=>`<button onclick="steal(${j})">${nm(G.P[j])} (${sum(G.P[j].res)} cards)</button> `).join(''))}
 function steal(j){closeM();if(!myTurn())return;const v=G.P[j],a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
- v.res[r]--;cur().res[r]++;lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`});render()}
+ v.res[r]--;cur().res[r]++;inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`});render()}
 function pick(title,o){M={s:zero(),title,...o};SYNC=o.sync||null;drawP()}
 function drawP(){const t=sum(M.s);modal(`<h3>${M.title}</h3>`+R5.map(r=>`<div class="row">${EM[r]} ${r} <button onclick="padj('${r}',-1)">−</button><b>${M.s[r]}</b><button onclick="padj('${r}',1)">+</button>${M.max?`<small>of ${M.max[r]}</small>`:''}</div>`).join('')+`<button class="go" ${t==M.need?'':'disabled'} onclick="pdone()">Confirm (${t}/${M.need})</button>`)}
 function padj(r,d){const n=M.s[r]+d;if(n<0||(M.max&&n>M.max[r])||sum(M.s)+d>M.need)return;M.s[r]=n;drawP()}
 function pdone(){SYNC=null;closeM();M.ok(M.s);render()}
 function bld(k){G.mode=G.mode==k?null:k;render()}
-function buyDev(){const p=cur();pay(p,'dev');p.dev.push({t:G.deck.pop(),f:1});lg(nm(p)+' bought a development card');chk();render()}
+function buyDev(){const p=cur();pay(p,'dev');p.dev.push({t:G.deck.pop(),f:1});inc(p,'devb');lg(nm(p)+' bought a development card');chk();render()}
 const DI={knight:'⚔️',road:'🛣️',yop:'🎁',mono:'💰',vp:'⭐'};
 function devWhy(t){const p=G.P[ME];if(t=='vp')return 'Counts automatically as a victory point';if(G.win!=null)return 'Game over';if(G.t!=ME)return 'Wait for your turn';
  if(G.phase=='sbp')return 'Not during the special building phase';if(G.rolling||G.mode=='rob'||G.mode=='discard'||G.offer||G.free||(G.phase!='roll'&&G.phase!='main'))return 'Finish the current action first';
  if(G.played)return 'Only one development card per turn';if(!p.dev.find(d=>d.t==t&&!d.f))return 'Bought this turn: play it next turn';if(t!='knight'&&G.phase!='main')return 'Roll the dice first (only a Knight can be played before rolling)';return ''}
 function devClick(t){if(devWhy(t))return;playDev(t)}
-function playDev(t){const p=cur(),d=p.dev.find(x=>x.t==t&&!x.f);closeM();p.dev.splice(p.dev.indexOf(d),1);G.played=true;lg(`${nm(p)} played ${DN[t]}`);
+function playDev(t){const p=cur(),d=p.dev.find(x=>x.t==t&&!x.f);closeM();p.dev.splice(p.dev.indexOf(d),1);G.played=true;incK(p,'play',t);lg(`${nm(p)} played ${DN[t]}`);
  if(t=='knight'){p.k++;if(p.k>=3&&(G.army==null||p.k>G.P[G.army].k))G.army=G.t;G.mode='rob'}
  if(t=='road'){G.free=2;G.mode='road';if(!spots().e.length){G.free=0;G.mode=null}}
- if(t=='yop')pick('Take any 2 resources from the bank',{need:2,ok:s=>R5.forEach(r=>{const n=Math.min(s[r],G.bank[r]);p.res[r]+=n;G.bank[r]-=n})});
+ if(t=='yop')pick('Take any 2 resources from the bank',{need:2,ok:s=>R5.forEach(r=>{const n=Math.min(s[r],G.bank[r]);inc(p,'yopN',n);p.res[r]+=n;G.bank[r]-=n})});
  if(t=='mono')modal('<h3>Monopoly: choose a resource</h3>'+R5.map(r=>`<button onclick="mono('${r}')">${EM[r]} ${r}</button> `).join(''));
  chk();render()}
-function mono(r){closeM();let n=0;G.P.forEach(q=>{if(q!=cur()){n+=q.res[r];cur().res[r]+=q.res[r];q.res[r]=0}});lg(`${nm(cur())} took ${n}${EM[r]}`);render()}
+function mono(r){closeM();let n=0;G.P.forEach(q=>{if(q!=cur()){inc(q,'monoLost',q.res[r]);n+=q.res[r];cur().res[r]+=q.res[r];q.res[r]=0}});inc(cur(),'monoN',n);lg(`${nm(cur())} took ${n}${EM[r]}`);render()}
 const ratio=(p,r)=>{let x=4;for(const i in G.V){const v=G.V[i];if(v.b&&v.b.p==G.P.indexOf(p)&&v.port)x=Math.min(x,v.port=='any'?3:v.port==r?2:4)}return x};
 function trade(){T={g:zero(),r:zero()};drawT()}
 function drawT(){const p=cur(),rows=k=>R5.map(r=>`<div class="row">${EM[r]} <button onclick="tadj('${k}','${r}',-1)">−</button><b>${T[k][r]}</b><button onclick="tadj('${k}','${r}',1)">+</button></div>`).join('');
@@ -236,10 +309,10 @@ function drawT(){const p=cur(),rows=k=>R5.map(r=>`<div class="row">${EM[r]} <but
  `<button ${can?'':'disabled'} onclick="offerAll()">Offer to all</button> `+G.P.map((q,j)=>j==G.t?'':`<button ${can&&R5.every(r=>q.res[r]>=T.r[r])?'':'disabled'} onclick="offer(${j})">Offer to ${nm(q)}</button> `).join('')+' <button onclick="closeM()">Cancel</button>')}
 function tadj(k,r,d){T[k][r]=Math.max(0,T[k][r]+d);drawT()}
 function swap(q){const p=cur();R5.forEach(r=>{p.res[r]+=T.r[r]-T.g[r];if(q)q.res[r]+=T.g[r]-T.r[r]})}
-function bankT(){swap();R5.forEach(r=>G.bank[r]+=T.g[r]-T.r[r]);lg(`${nm(cur())} traded ${fmt(T.g)} for ${fmt(T.r)} with the bank`);closeM();render()}
+function bankT(){swap();inc(cur(),'bankT');inc(cur(),'bankGive',sum(T.g));inc(cur(),'bankGet',sum(T.r));R5.forEach(r=>G.bank[r]+=T.g[r]-T.r[r]);lg(`${nm(cur())} traded ${fmt(T.g)} for ${fmt(T.r)} with the bank`);closeM();render()}
 function offer(j){sendOffer([j])}
 function offerAll(){sendOffer(G.P.map((_,i)=>i).filter(i=>i!=G.t))}
-function sendOffer(to){if(!myTurn())return;G.offer={id:Date.now(),to,g:{...T.g},r:{...T.r},dec:[]};lg(`${nm(cur())} offered ${fmt(T.g)} for ${fmt(T.r)}`);closeM();render()}
+function sendOffer(to){if(!myTurn())return;inc(cur(),'offers');G.offer={id:Date.now(),to,g:{...T.g},r:{...T.r},dec:[]};lg(`${nm(cur())} offered ${fmt(T.g)} for ${fmt(T.r)}`);closeM();render()}
 function drawOffer(){const o=G.offer,p=cur(),q=G.P[ME],ok=R5.every(r=>q.res[r]>=o.r[r]);
  modal(`<h3>Trade offer from ${nm(p)}</h3><p>You give ${fmt(o.r)||'nothing'}<br>You get ${fmt(o.g)||'nothing'}</p>`+(o.to.length>1?'<p><small>The first player to accept gets the trade.</small></p>':'')+
  `<button class="go" ${ok?'':'disabled'} onclick="acc()">Accept</button><button onclick="decl()">Decline</button>${ok?'':' <small>You don’t have enough resources.</small>'}`)}
@@ -248,7 +321,7 @@ function cancelOffer(){if(!G.offer)return;G.offer=null;lg(nm(cur())+' withdrew a
 function decl(){const o=G.offer;if(!o||!o.to.includes(ME))return;o.dec.push(ME);lg(nm(G.P[ME])+' declined the trade');if(o.to.every(i=>o.dec.includes(i))){lg(nm(cur())+'’s offer was declined by everyone');G.offer=null}SYNC=null;closeM();render()}
 function acc(){const o=G.offer,j=ME;if(!o||!o.to.includes(j)||o.dec.includes(j))return;
  if(!R5.every(r=>G.P[j].res[r]>=o.r[r]&&cur().res[r]>=o.g[r])){toast('Not enough resources for this trade');return}
- R5.forEach(r=>{cur().res[r]+=o.r[r]-o.g[r];G.P[j].res[r]+=o.g[r]-o.r[r]});lg(`${nm(cur())} traded ${fmt(o.g)} for ${fmt(o.r)} with ${nm(G.P[j])}`);G.offer=null;SYNC=null;closeM();render()}
+ R5.forEach(r=>{cur().res[r]+=o.r[r]-o.g[r];G.P[j].res[r]+=o.g[r]-o.r[r]});{const a=cur(),b=G.P[j];inc(a,'pT');inc(b,'pT');inc(a,'pGive',sum(o.g));inc(a,'pGet',sum(o.r));inc(b,'pGive',sum(o.r));inc(b,'pGet',sum(o.g));incK(a,'with',b.n);incK(b,'with',a.n)}lg(`${nm(cur())} traded ${fmt(o.g)} for ${fmt(o.r)} with ${nm(G.P[j])}`);G.offer=null;SYNC=null;closeM();render()}
 // 5-6 players: after each turn, every other player in order gets a Special Building Phase (build or buy dev cards only).
 const canBuild=i=>{const p=G.P[i],c=p.cnt;return afford(p,'road')&&c.road<15||afford(p,'settle')&&c.settle<5||afford(p,'city')&&c.settle>0&&c.city<4||afford(p,'dev')&&G.deck.length>0};
 function nextSbp(){while(G.sbq.length){const i=G.sbq.shift();if(canBuild(i)){G.t=i;G.phase='sbp';lg(nm(cur())+' may build (special building phase)');return}}
@@ -361,7 +434,7 @@ function render(){vbox();if(!G.rolling)drawDice(G.dice?G.dice[0]:0,G.dice?G.dice
   bt('Settlement',"bld('settle')",main&&afford(p,'settle')&&cn.settle<5||G.mode=='settle'&&!setup,'🌲🧱🐑🌾')+
   bt('City',"bld('city')",main&&afford(p,'city')&&cn.settle>0&&cn.city<4||G.mode=='city','🌾🌾⛰️⛰️⛰️')+
   bt('Buy dev card','buyDev()',main&&afford(p,'dev')&&G.deck.length>0,`🐑🌾⛰️ · ${G.deck.length} left`)+
-  bt('Trade','trade()',main&&!sbp&&sum(p.res)>0,'bank, ports, players')+(sbp?bt('Done building','endTurn()',main,'special building phase'):bt('End turn','endTurn()',main));
+  bt('Trade','trade()',main&&!sbp&&sum(p.res)>0,'bank, ports, players')+(G.win!=null?'<button onclick="recap()">📊 Game recap<small>post-game stats</small></button>':'')+(sbp?bt('Done building','endTurn()',main,'special building phase'):bt('End turn','endTurn()',main));
  const sp=G.win==null&&mine?spots():{v:[],e:[],h:[]};let s='';
  const bk=boardKey();if(bk!=BKEY||!$('dy')){BKEY=bk;$('sv').innerHTML=boardStatic()+'<g id="dy"></g>'}
  for(const i in G.E){const e=G.E[i];if(e.p!=null)s+=road(e)}
@@ -374,7 +447,7 @@ function render(){vbox();if(!G.rolling)drawDice(G.dice?G.dice[0]:0,G.dice?G.dice
  rpl();rlog();rch();rds();rbk();rrb();rdy();
  $('B').innerHTML=R5.map(r=>`<span class="chip" style="border-color:${TC[r]}">${EM[r]} <b>${me.res[r]}</b></span>`).join('')+['knight','road','yop','mono','vp'].map(t=>{const n=me.dev.filter(d=>d.t==t).length;if(!n)return '';const w=devWhy(t);return `<button class="chip dc ${w?'off':''}" style="border-color:#aaa" title="${w||'Click to play '+DN[t]}" onclick="devClick('${t}')">${DI[t]} ${DN[t]}${n>1?' ×'+n:''}${w?'':' <small>▶ play</small>'}</button>`}).join('')+`<small class="me">You are ${nm(me)} · <a class="lnk" href="index.html">Dashboard</a></small>`;
  syncModals();
- if(G.win!=null&&SYNC!='win'){SYNC='win';modal(`<h3>🏆 ${nm(G.P[G.win])} wins with ${vp(G.P[G.win],G.win,1)} points!</h3><a href="index.html"><button class="go">Back to dashboard</button></a> <button onclick="closeM()">Look at the board</button>`)}
+ if(G.win!=null&&SYNC!='win'){SYNC='win';RT=0;recap()}
  if(!REMOTE)queuePush()}
 $('sv').onclick=e=>{const t=e.target.closest('[data-a]');if(t&&myTurn())click(t.dataset.a,t.dataset.i)};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
