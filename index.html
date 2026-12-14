@@ -132,6 +132,13 @@
    <button class="btn pri full" onclick="joinGame()">Join</button>
   </div>
  </div>
+ <div class="card stack" style="margin-top:18px">
+  <h2>Test game (one device)</h2>
+  <p class="small mut">Try the game by yourself: you control every seat from this screen, and it switches to whoever needs to act (discards, trade offers, then the current player). Nothing is saved online.</p>
+  <label for="t-cfg">Game</label>
+  <select id="t-cfg"><option value="3">Original game, 3 players</option><option value="4" selected>Original game, 4 players</option><option value="3&amp;exp=1">Expansion, 3 players</option><option value="4&amp;exp=1">Expansion, 4 players</option><option value="5">Expansion, 5 players</option><option value="6">Expansion, 6 players</option></select>
+  <div class="grid2" style="gap:10px"><button class="btn pri full" onclick="location.href='game.html?test='+$('t-cfg').value+'&new=1'">Start new test game</button><button class="btn full" style="background:var(--field);color:var(--ink);border:1px solid var(--line)" onclick="location.href='game.html?test='+$('t-cfg').value">Continue last test game</button></div>
+ </div>
  <div class="card" style="margin-top:18px">
   <h2>Your games</h2>
   <ul class="games" id="mygames"><li class="mut">Loading…</li></ul>

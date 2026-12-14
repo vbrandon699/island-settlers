@@ -44,3 +44,9 @@ The host clicks **Start game** once 3 to 6 players are in. Seats are shuffled at
 ## Testing locally without Supabase
 Copy the site to a temp folder, swap the Supabase script tag for `dev/mock-supabase.js`, set any fake URL in `config.js`,
 serve it (for example `npx http-server`), and open `index.html?as=u1`, `?as=u2`, `?as=u3` in tabs of one browser.
+
+## Test mode (one device)
+On the dashboard, **Test game (one device)** starts a game where you control every seat from one screen.
+It switches automatically to whoever needs to act (discarding on a 7, answering a trade offer, then the current player),
+or you can pick a seat yourself. Test games are kept in this browser only and never touch Supabase.
+Direct link: `game.html?test=4` (3 to 6 players; add `&exp=1` for the expansion with 3 or 4; 5 and 6 are always the expansion).

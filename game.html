@@ -290,18 +290,20 @@ function rlog(){const f=$('lf').value,K={roll:/rolled/,res:/receives|stole|took|
  const a=G.log.slice().reverse().filter(x=>f=='all'||x[0]=='—'||K[f].test(x));
  $('evc').textContent=(G.evn||0)+' events';$('lg').innerHTML=a.map(x=>x[0]=='—'?`<div class="sep">${x}</div>`:`<div>${x}</div>`).join('');$('lg').scrollTop=1e5}
 function rch(){const c=CHAT||[];$('ch').innerHTML=c.length?c.map(m=>{const me=m.uid==UID,si=SEATS.indexOf(m.uid),col=si>=0?COL[si]:'inherit';return `<div class="m ${me?'me':''}"><small><b style="color:${col=='#f2f2f2'?'inherit':col}">${esc(m.name)}</b> ${new Date(m.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small><span>${esc(m.x)}</span></div>`}).join(''):'<small class="em">No messages yet. Say hello!</small>';$('ch').scrollTop=1e5}
-async function send(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';const{error}=await sb.rpc('add_chat',{p_id:GID,p_text:v});if(error){toast(error.message);$('ci').value=v}}
+async function send(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';if(TEST){CHAT.push({uid:UID,name:G.P[ME].n,t:new Date().toISOString(),x:v});rch();return}const{error}=await sb.rpc('add_chat',{p_id:GID,p_text:v});if(error){toast(error.message);$('ci').value=v}}
 // ===================== Online play =====================
 const CFG=window.ISLAND_CONFIG||{},CONFIGURED=CFG.SUPABASE_URL&&!CFG.SUPABASE_URL.includes('YOUR-PROJECT');
-const sb=CONFIGURED?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
-const CODE=(new URLSearchParams(location.search).get('code')||'').toUpperCase();
+const sb=CONFIGURED&&window.supabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
+const QS=new URLSearchParams(location.search),CODE=(QS.get('code')||'').toUpperCase();
+// Test mode (game.html?test=4, add &exp=1 for the expansion): one device plays every seat, nothing is sent online.
+const TEST=QS.has('test'),TN=Math.min(6,Math.max(3,+QS.get('test')||4)),TX=QS.get('exp')=='1'||TN>4,TKEY='is-test-'+TN+(TX?'x':'');let AUTO=true;
 let ME=-1,UID=null,GID=null,VER=0,SEATS=[],CHAT=[],ROW=null,STATUS=null,REMOTE=false,SYNC=null,LASTJSON='',PENDING=null,PUSHING=false,LATEST=null;
 function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3500)}
 const ser=()=>JSON.stringify(G,(k,v)=>k=='rolling'?undefined:v);
 const joinUrl=()=>new URL('index.html?join='+CODE,location.href).href;
 
 // Save the shared game after every local move. If someone else saved first, reload their version.
-function queuePush(){if(!G||STATUS!='playing'||!GID)return;const j=ser();if(j==LASTJSON)return;LASTJSON=j;PENDING=j;if(!PUSHING)flush()}
+function queuePush(){if(TEST)return testSaved();if(!G||STATUS!='playing'||!GID)return;const j=ser();if(j==LASTJSON)return;LASTJSON=j;PENDING=j;if(!PUSHING)flush()}
 async function flush(){PUSHING=true;
  while(PENDING){const body=PENDING;PENDING=null;
   const{data,error}=await sb.rpc('save_state',{p_id:GID,p_version:VER,p_state:JSON.parse(body),p_finished:JSON.parse(body).win!=null});
@@ -354,6 +356,7 @@ async function reload(force){const{data,error}=await sb.from('games').select('*'
  GID=data.id;if(force)VER=-1;onRow(data)}
 
 async function boot(){
+ if(TEST)return bootTest();
  if(!CONFIGURED){modal('<h3>Not connected yet</h3><p>Fill in <code>config.js</code> with your Supabase details first.</p>');return}
  if(!CODE){location.href='index.html';return}
  const{data:{session}}=await sb.auth.getSession();
@@ -365,6 +368,30 @@ async function boot(){
   onRow(p.new)}).subscribe();
  addEventListener('visibilitychange',()=>{if(!document.hidden&&!PUSHING)reload()});
  addEventListener('focus',()=>{if(G&&G.t==ME)document.title='Island Settlers'})}
+// ===================== Test mode =====================
+const TNAMES=['Red','Blue','Orange','White','Green','Brown'];
+function bootTest(){STATUS='playing';GID='test';let g=null;
+ if(!QS.has('new'))try{g=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
+ if(g&&g.seats&&g.P)G=g;else{newGame(TNAMES.slice(0,TN),TX);G.seats=G.P.map((_,i)=>'t'+i)}
+ if(QS.has('new')){QS.delete('new');history.replaceState(null,'','game.html?'+QS)}
+ SEATS=G.seats;ME=actor();UID=SEATS[ME];document.title='Test game · Island Settlers';
+ $('room').textContent='· test game';
+ const t=document.createElement('section');t.className='pn';t.id='tb';$('R').prepend(t);testBar();render()}
+// Whose screen should be showing: players who must discard, then players answering a trade, then the current player.
+function actor(){if(G.win!=null)return G.t;const o=G.offer;
+ if(G.mode=='discard'&&G.disq&&G.disq.length)return G.disq[0];
+ if(o){const w=o.to.find(i=>!o.dec.includes(i));if(w!=null)return w}
+ return G.t}
+function seat(i,why){i=+i;if(i==ME)return;ME=i;UID=SEATS[i];if(SYNC!='win')SYNC=null;closeM();if(why)toast('Now playing as '+G.P[i].n+why);render()}
+function testSaved(){if(!G)return;try{localStorage.setItem(TKEY,ser())}catch(e){}
+ if(AUTO&&!G.rolling){const a=actor();if(a!=ME)return seat(a,G.mode=='discard'?' (discard)':G.offer?' (answer the trade)':'')}testBar()}
+function testBar(){const t=$('tb');if(!t||!G)return;
+ t.innerHTML=`<h4>🧪 Test mode <small style="opacity:.6;font-weight:400">${TX?'expansion':'original'} · ${TN} players</small></h4>
+ <div class="row"><label for="tsel" style="white-space:nowrap">Playing as</label><select id="tsel" onchange="AUTO=false;seat(this.value)" style="flex:1;font:inherit;background:var(--bd);color:var(--tx);border:0;border-radius:6px;padding:5px">${G.P.map((p,i)=>`<option value="${i}" ${i==ME?'selected':''}>${p.n}${i==G.t?' (turn)':''}</option>`).join('')}</select></div>
+ <label class="row" style="cursor:pointer"><input type="checkbox" style="width:auto;margin:0" ${AUTO?'checked':''} onchange="AUTO=this.checked;if(AUTO)testSaved()"> Switch players automatically</label>
+ <div class="row"><button onclick="if(confirmNew())location.href='game.html?test=${TN}${TX&&TN<5?'&exp=1':''}&new=1'">New test game</button><a href="index.html"><button>Dashboard</button></a></div>
+ <small style="opacity:.65">Nothing here is saved online. Your test game is kept on this device only.</small>`}
+function confirmNew(){return G.win!=null||G.log.length<3||window.confirm('Start a new test game? This one will be lost.')}
 G=null;boot();
 
 </script></body></html>
