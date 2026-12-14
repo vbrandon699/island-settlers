@@ -34,7 +34,7 @@ Supabase > **Authentication > URL Configuration**: set **Site URL** to your site
 
 ## Playing
 Open the site, play as a guest or sign in, click **Create room**, and send friends the link or 5-letter code.
-The host clicks **Start game** once 3 to 6 players are in. Seats are shuffled at the start.
+The host clicks **Start game** once 3 to 6 players are in. Everyone then rolls the dice for turn order: highest goes first, ties roll again.
 
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.

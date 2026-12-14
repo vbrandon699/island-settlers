@@ -16,6 +16,9 @@ await p1.click('text=Start game');await sleep(600);
 const U=['u1','u2','u3'];
 const st=async u=>pages[u].evaluate(()=>({t:G.t,me:ME,mode:G.mode,phase:G.phase,ver:VER,win:G.win,offer:!!G.offer,disq:G.disq}));
 async function active(){for(const u of U){const s=await st(u);if(s.t==s.me)return u}}
+// opening roll for turn order
+for(let k=0;k<12;k++){const u=await active();if((await st(u)).phase!='order')break;await pages[u].click('#dice');await sleep(1500)}
+console.log('turn order',await p1.evaluate(()=>G.P.map(q=>q.n)),await Promise.all(U.map(st)));
 // setup
 for(let k=0;k<6;k++){const u=await active();const p=pages[u];
  for(const sel of ['circle.hl','line.hl']){const n=await p.locator(sel).count();if(!n){console.log('no spots',sel,u);break}await p.locator(sel).nth(Math.random()*n|0).click({force:true});await sleep(250)}}
