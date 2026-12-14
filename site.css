@@ -32,7 +32,8 @@ input:focus{outline:2px solid var(--acc);border-color:transparent}
 .games{list-style:none;padding:0;margin:0}.games li{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .pill{font-size:12px;font-weight:700;padding:2px 8px;border-radius:20px;background:#e8eef4}.pill.playing{background:#d6f0dd;color:#1d6b35}.pill.lobby{background:#fff0cc;color:#7a5200}
 .code{font:700 28px ui-monospace,monospace;letter-spacing:.2em}
-.notice{background:#fff3d6;border:1px solid #f0d28a;border-radius:10px;padding:10px 12px;font-size:14px}
+.notice{background:#fff3d6;border:1px solid #f0d28a;border-radius:10px;padding:10px 12px;font-size:14px;color:#3b2a05}.notice a{color:#8a4300;font-weight:700}
+:root[data-theme=dark] .notice{background:#3a2d0c;border-color:#7a5a1a;color:#fbeac0}:root[data-theme=dark] .notice a{color:#ffc65a}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,40px);opacity:0;background:#10202f;color:#fff;padding:10px 16px;border-radius:10px;transition:.25s;z-index:99}
 #toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{background:#b3261e}
 .hidden{display:none!important}
