@@ -90,7 +90,7 @@ const modal=h=>{$('mc').innerHTML=h;$('mo').style.display='flex'},closeM=()=>$('
 
 // 3-4 players: classic 19-hex island. 5-6 players: the 30-hex expansion island (columns 3-4-5-6-5-4-3, laid sideways),
 // with 2 deserts, 28 number tokens, 11 harbors, 24 of each resource, 34 development cards and a Special Building Phase.
-function newGame(names){const big=names.length>=5;
+function newGame(names,big){big=!!big;
  const T0=sh(big?[...rep('wood',6),...rep('wheat',6),...rep('sheep',6),...rep('brick',5),...rep('ore',5),'desert','desert']:[...rep('wood',4),...rep('wheat',4),...rep('sheep',4),...rep('brick',3),...rep('ore',3),'desert']);
  const N=sh(big?[2,2,12,12,...[3,4,5,6,8,9,10,11].flatMap(n=>[n,n,n])]:[2,3,3,4,4,5,5,6,6,8,8,9,9,10,10,11,11,12]),H=[],V={},E={};let k=0;
  const cells=[];if(big){[3,4,5,6,5,4,3].forEach((len,ci)=>{for(let j=0;j<len;j++)cells.push([S*1.5*(ci-3),S*Q*(j-(len-1)/2)])})}
@@ -341,9 +341,9 @@ function lobby(){const ps=ROW.players,host=ROW.host==UID,n=ps.length;SYNC='lobby
  modal(`<h3>Room <span style="letter-spacing:.15em">${CODE}</span></h3><p>Send your friends this link or the room code:</p>
  <div class="row"><input id="jl" readonly value="${esc(joinUrl())}" onclick="this.select()"><button onclick="navigator.clipboard.writeText($('jl').value);toast('Link copied')">Copy</button></div>
  <h4 style="margin-top:12px">Players (${n}/${ROW.max_players})</h4>${ps.map((p,i)=>`<div class="row"><span class="d" style="background:#888"></span>${esc(p.name)}${p.uid==ROW.host?' <small>(host)</small>':''}${p.uid==UID?' <small>(you)</small>':''}</div>`).join('')}
- <p><small>${n<3?'You need at least 3 players to start.':host?'Ready when you are. Seats are shuffled when the game starts.':'Waiting for the host to start the game.'}${n>=5?' With 5 or 6 players you get the larger island and the special building phase.':''}</small></p>
+ <p><small>${n<3?'You need at least 3 players to start.':host?'Ready when you are. Seats are shuffled when the game starts.':'Waiting for the host to start the game.'}${ROW.max_players>4?' This is an expansion room: you play on the larger island with the special building phase.':''}</small></p>
  ${host?`<button class="go" ${n>=3?'':'disabled'} onclick="startGame()">Start game</button>`:''}<button onclick="leave()">${host?'Cancel room':'Leave'}</button> <a href="index.html"><button>Dashboard</button></a>`)}
-async function startGame(){const ps=sh([...ROW.players]);newGame(ps.map(p=>esc(p.name)));G.seats=ps.map(p=>p.uid);
+async function startGame(){const ps=sh([...ROW.players]);newGame(ps.map(p=>esc(p.name)),ROW.max_players>4);G.seats=ps.map(p=>p.uid);
  const{data,error}=await sb.rpc('start_game',{p_id:GID,p_state:G});G=null;
  if(error){toast(error.message);return reload()}onRow(data)}
 async function leave(){await sb.rpc('leave_game',{p_id:GID});location.href='index.html'}
