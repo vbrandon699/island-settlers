@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Island Settlers</title>
-<script>const BUILD="8";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
+<script>const BUILD="9";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>const _t=localStorage.getItem("theme");if(_t)document.documentElement.dataset.theme=_t</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -205,7 +205,7 @@ function moveRob(i){G.rob=i;G.mode=null;lg(nm(cur())+' moved the bandit');ring(G
  const vs=[...new Set(G.H[i].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&sum(G.P[b.p].res)>0).map(b=>b.p))];
  if(vs.length==1)steal(vs[0]);else if(vs.length)modal('<h3>Steal a card from</h3>'+vs.map(j=>`<button onclick="steal(${j})">${nm(G.P[j])} (${sum(G.P[j].res)} cards)</button> `).join(''))}
 function steal(j){closeM();if(!myTurn())return;const v=G.P[j],a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
- v.res[r]--;cur().res[r]++;lg(`${nm(cur())} stole a card from ${nm(v)}`);render()}
+ v.res[r]--;cur().res[r]++;lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`});render()}
 function pick(title,o){M={s:zero(),title,...o};SYNC=o.sync||null;drawP()}
 function drawP(){const t=sum(M.s);modal(`<h3>${M.title}</h3>`+R5.map(r=>`<div class="row">${EM[r]} ${r} <button onclick="padj('${r}',-1)">−</button><b>${M.s[r]}</b><button onclick="padj('${r}',1)">+</button>${M.max?`<small>of ${M.max[r]}</small>`:''}</div>`).join('')+`<button class="go" ${t==M.need?'':'disabled'} onclick="pdone()">Confirm (${t}/${M.need})</button>`)}
 function padj(r,d){const n=M.s[r]+d;if(n<0||(M.max&&n>M.max[r])||sum(M.s)+d>M.need)return;M.s[r]=n;drawP()}
@@ -308,7 +308,7 @@ const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&qu
 const IC1='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="1.5" width="10" height="13" rx="2"/><path d="M6 5h4M6 8h4"/></svg>',IC2='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2z"/><path d="M6 6h4M6 9h4"/></svg>';
 function rpl(){$('pl').innerHTML=G.P.map((q,i)=>`<div class="pr ${i==G.t?'on':''}" style="--c:${q.c}"><span class="av" style="color:${fg(q.c)}">${q.n[0].toUpperCase()}</span><span class="pm"><b>${q.n}</b><small>${G.phase=='order'&&G.or&&G.or[i]!=null?'🎲'+G.or[i]+' · ':''}${i==G.t?(G.phase=='sbp'?'building · ':G.phase=='order'?'rolling · ':'playing · '):''}${i==ME?'you · ':''}⚔️${q.k}${G.army==i?'★':''} 🛣️${G.rl[i]}${G.long==i?'★':''}</small></span><span class="st"><span title="Resource cards">${IC1}${sum(q.res)}</span><span title="Development cards">${IC2}${q.dev.length}</span></span><svg class="hx" viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2a3144" stroke="${q.c}" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${vp(q,i,i==ME)}</text></svg></div>`).join('')}
 function rlog(){const f=$('lf').value,K={roll:/rolled/,res:/receives|stole|took|discarded/,bld:/built|bought|played/};
- const a=G.log.slice().reverse().filter(x=>f=='all'||x[0]=='—'||K[f].test(x));
+ const a=G.log.slice().reverse().map(x=>typeof x=='string'?x:x.p==ME?x.x:null).filter(x=>x&&(f=='all'||x[0]=='—'||K[f].test(x)));
  $('evc').textContent=(G.evn||0)+' events';$('lg').innerHTML=a.map(x=>x[0]=='—'?`<div class="sep">${x}</div>`:`<div>${x}</div>`).join('');$('lg').scrollTop=1e5}
 function rch(){const c=CHAT||[];$('ch').innerHTML=c.length?c.map(m=>{const me=m.uid==UID,si=SEATS.indexOf(m.uid),col=si>=0?COL[si]:'inherit';return `<div class="m ${me?'me':''}"><small><b style="color:${col=='#f2f2f2'?'inherit':col}">${esc(m.name)}</b> ${new Date(m.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small><span>${esc(m.x)}</span></div>`}).join(''):'<small class="em">No messages yet. Say hello!</small>';$('ch').scrollTop=1e5}
 async function send(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';if(TEST){CHAT.push({uid:UID,name:G.P[ME].n,t:new Date().toISOString(),x:v});rch();return}const{error}=await sb.rpc('add_chat',{p_id:GID,p_text:v});if(error){toast(error.message);$('ci').value=v}}
