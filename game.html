@@ -495,7 +495,7 @@ function onRow(row){ROW=row;CHAT=row.chat||[];sfxChat(CHAT);rch();
  if(row.status=='lobby'){STATUS='lobby';VER=row.version;SEATS=row.players.map(p=>p.uid);lobby();return}
  if(row.state&&(row.version>VER||STATUS!=row.status)){STATUS=row.status;applyState(row)}}
 // Live updates carry only the shared state, so fetch our own view of the game when it changes.
-function onLive(row){if(!row||row.version<=VER&&row.status==STATUS){CHAT=row&&row.chat||CHAT;rch();return}
+function onLive(row){if(!row||row.version<=VER&&row.status==STATUS){CHAT=row&&row.chat||CHAT;sfxChat(CHAT);rch();return}
  if(PUSHING){LATEST=row;return}reload()}
 
 function applyState(row){const prev=G,mineBefore=prev&&prev.t==ME;
