@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Island Settlers</title>
-<script>const BUILD="15";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
+<script>const BUILD="16";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
 <link rel="stylesheet" href="site.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -248,7 +248,7 @@ const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th','st','nd','r
 const mins = s => s == null ? '–' : s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min';
 const fdate = d => new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
 const SS = (g, k) => (g.s && +g.s[k]) || 0;
-async function history(uid) {
+async function playerHistory(uid) {
   const { data, error } = await sb.rpc('player_history', uid ? { p_uid: uid } : {});
   if (error) throw error;
   return data;
@@ -264,7 +264,7 @@ function summary(gs) {
 }
 async function loadDash_rec() {
   try {
-    const h = await history(), s = summary(h.games);
+    const h = await playerHistory(), s = summary(h.games);
     $('rec').innerHTML = s.n ? `${s.n} game${s.n > 1 ? 's' : ''} played · ${s.w} won · ${s.rate} win rate` : 'Finish a game to start your record.';
   } catch (e) { $('rec').textContent = ''; }
 }
@@ -272,7 +272,7 @@ async function loadProfile(uid) {
   const el = $('prof');
   el.innerHTML = '<div class="card" style="margin:20px 0"><p class="mut">Loading…</p></div>';
   let h;
-  try { h = await history(uid || null); } catch (e) { el.innerHTML = `<div class="card" style="margin:20px 0"><p>${esc(errMsg(e))}</p></div>`; return; }
+  try { h = await playerHistory(uid || null); } catch (e) { el.innerHTML = `<div class="card" style="margin:20px 0"><p>${esc(errMsg(e))}</p></div>`; return; }
   const gs = h.games, s = summary(gs), me = h.me, name = h.name ? unesc(h.name) : 'Player';
   const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
   const mode = x => { const a = gs.filter(g => !!g.exp === x), w = a.filter(g => g.won).length; return [a.length, w, pct(w, a.length)]; };
