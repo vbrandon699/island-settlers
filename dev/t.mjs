@@ -1,4 +1,4 @@
-// End-to-end test of online play against dev/pg-shim.mjs (real schema.sql in a local Postgres). N=3..5 players, TURNS=n.
+// End-to-end test of online play against dev/pg-shim.mjs (real schema.sql in a local Postgres). N=3..6 players, TURNS=n.
 // Serve a copy of the site whose Supabase script tag is swapped for dev/mock-supabase.js on :8123, then: node dev/t.mjs
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs';
 import { execSync } from 'node:child_process';
@@ -14,9 +14,9 @@ const p1=await open('u1','index.html');await sleep(500);
 if(process.env.N>4)await p1.selectOption('#c-max','6');await p1.click('text=Create room');await p1.waitForURL(/game.html/);await sleep(500);
 const code=new URL(p1.url()).searchParams.get('code');console.log('code',code);
 await open('u2','index.html?join='+code);await pages.u2.waitForURL(/game.html/);
-for(const u of ['u2','u3','u4','u5'].slice(1,(+process.env.N||3)-1)){await open(u,'index.html?join='+code);await pages[u].waitForURL(/game.html/)}await sleep(800);
+for(const u of ['u2','u3','u4','u5','u6'].slice(1,(+process.env.N||3)-1)){await open(u,'index.html?join='+code);await pages[u].waitForURL(/game.html/)}await sleep(800);
 await p1.click('text=Start game');await sleep(1200);
-const U=['u1','u2','u3','u4','u5'].slice(0,+process.env.N||3);
+const U=['u1','u2','u3','u4','u5','u6'].slice(0,+process.env.N||3);
 const st=async u=>pages[u].evaluate(()=>({t:G.t,me:ME,mode:G.mode,phase:G.phase,ver:VER,win:G.win,offer:!!G.offer,disq:G.disq}));
 async function active(){for(let k=0;k<20;k++){for(const u of U){const s=await st(u);if(s.t==s.me)return u}await sleep(300)}throw 'no active'}
 for(let k=0;k<15;k++){const u=await active();if((await st(u)).phase!='order')break;await pages[u].click('#dice');await sleep(1800)}

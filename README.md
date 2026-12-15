@@ -72,6 +72,7 @@ from the guest keeps it. Test games on one device are not recorded.
 2. `npm i pg`, then `node dev/pg-shim.mjs` (set `PGURL` if your database isn't `postgres://postgres@localhost:5433/t1`).
 3. Copy the site to a temp folder, swap the Supabase script tag for `dev/mock-supabase.js`, serve it on port 8123,
    and open `index.html?as=u1`, `?as=u2`, `?as=u3` in tabs of one browser. `node dev/t.mjs` plays a whole game automatically; `node dev/t-timer.mjs` lets every turn time out.
+   `node dev/t-reconnect.mjs` checks offline moves and rejoining; `node dev/t-testmode.mjs test=4` (or `"test=6&exp=1"`) plays a test-mode game to a win.
 
 ## Test mode (one device)
 On the dashboard, **Test game (one device)** starts a game where you control every seat from one screen.
