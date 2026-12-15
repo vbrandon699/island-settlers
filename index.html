@@ -4,7 +4,7 @@
 <title>Island Settlers</title>
 <script>const BUILD="13";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>document.documentElement.dataset.theme=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")</script>
-<link rel="stylesheet" href="site.css?v=2">
+<link rel="stylesheet" href="site.css?v=3">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
 <script src="common.js?v=2"></script>
@@ -116,7 +116,8 @@
 
 <section id="v-dash" class="hidden">
  <div class="card" style="margin:20px 0">
-  <h2 id="hello">Welcome</h2>
+  <div class="row" style="justify-content:space-between"><h2 id="hello" style="margin:0">Welcome</h2><a class="btn sm" href="#profile">Your profile and stats</a></div>
+  <div id="rec" class="drec small mut"></div>
   <div id="guestnote" class="notice hidden">You're playing as a guest. <a href="#register">Create an account</a> to keep your name and games on any device.</div>
  </div>
  <div class="grid2">
@@ -149,6 +150,10 @@
   <div class="row"><input id="d-name" maxlength="20" style="flex:1;width:auto"><button class="btn" onclick="saveName()">Save</button></div>
  </div>
 </section>
+
+<section id="v-profile" class="hidden">
+ <div id="prof"><div class="card" style="margin:20px 0"><p class="mut">Loading…</p></div></div>
+</section>
 </main>
 <footer class="foot"><div class="wrap fcols">
  <div><b>Island Settlers</b><p class="small">A friendly island-building board game for 3 to 6 players.</p></div>
@@ -159,11 +164,11 @@
 const params = new URLSearchParams(location.search);
 const JOIN = (params.get('join') || '').toUpperCase();
 let USER = null;
-const VIEWS = ['setup','land','how','signin','register','forgot','newpass','dash'];
+const VIEWS = ['setup','land','how','signin','register','forgot','newpass','dash','profile'];
 function show(v) {
   VIEWS.forEach(x => $('v-' + x).classList.toggle('hidden', x !== v));
   $('hdr').innerHTML = USER
-    ? `<a href="#dash">Dashboard</a><span class="who">${esc(nameOf(USER))}${USER.is_anonymous ? ' (guest)' : ''}</span><button class="btn ghost sm" onclick="signout()">Sign out</button>`
+    ? `<a href="#dash">Dashboard</a><a href="#profile">Profile</a><span class="who">${esc(nameOf(USER))}${USER.is_anonymous ? ' (guest)' : ''}</span><button class="btn ghost sm" onclick="signout()">Sign out</button>`
     : '<a href="#signin">Sign in</a><a class="btn pri sm" href="#register">Register</a>';
   $('themebtn').textContent = document.documentElement.dataset.theme === 'dark' ? '☀️' : '🌙';
   scrollTo(0, 0);
@@ -176,6 +181,7 @@ function route() {
   if (USER) {
     if (h === 'register' && USER.is_anonymous) return show('register');
     if (JOIN) return joinGame(JOIN);
+    if (h === 'profile' || h.startsWith('profile/')) { show('profile'); loadProfile(h.slice(8)); return; }
     show('dash'); loadDash(); return;
   }
   show(['signin','register','forgot'].includes(h) ? h : 'land');
@@ -227,11 +233,91 @@ async function loadDash() {
   $('hello').textContent = 'Welcome, ' + nameOf(USER);
   $('guestnote').classList.toggle('hidden', !USER.is_anonymous);
   $('d-name').value = nameOf(USER);
+  loadDash_rec();
   const { data, error } = await sb.from('games').select('id,code,status,players,updated_at').order('updated_at', { ascending: false }).limit(20);
   if (error) { $('mygames').innerHTML = `<li class="mut">${esc(errMsg(error))}</li>`; return; }
   $('mygames').innerHTML = data.length ? data.map(g => `<li><span><b>${g.code}</b> · ${g.players.map(p => esc(p.name)).join(', ')}</span>
     <span class="row"><span class="pill ${g.status}">${g.status === 'lobby' ? 'waiting' : g.status}</span><a class="btn" href="game.html?code=${g.code}">Open</a></span></li>`).join('')
     : '<li class="mut">No games yet. Create one or join a friend’s.</li>';
+}
+// ---- Profiles and game history ----
+const unesc = s => { const t = document.createElement('textarea'); t.innerHTML = s ?? ''; return t.value; };
+const nm = s => esc(unesc(s));
+const pct = (a, b) => b ? Math.round(100 * a / b) + '%' : '–';
+const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th','st','nd','rd'][n % 10] || 'th');
+const mins = s => s == null ? '–' : s < 3600 ? Math.max(1, Math.round(s / 60)) + ' min' : Math.floor(s / 3600) + ' h ' + Math.round(s % 3600 / 60) + ' min';
+const fdate = d => new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' });
+const SS = (g, k) => (g.s && +g.s[k]) || 0;
+async function history(uid) {
+  const { data, error } = await sb.rpc('player_history', uid ? { p_uid: uid } : {});
+  if (error) throw error;
+  return data;
+}
+function summary(gs) {
+  const n = gs.length, w = gs.filter(g => g.won).length;
+  let streak = 0, best = 0, run = 0;
+  for (const g of gs) { if (g.won) streak++; else break; }
+  for (const g of [...gs].reverse()) { run = g.won ? run + 1 : 0; best = Math.max(best, run); }
+  const durs = gs.filter(g => g.dur != null);
+  return { n, w, rate: pct(w, n), avg: n ? (gs.reduce((a, g) => a + g.vp, 0) / n).toFixed(1) : '–', streak, best,
+    dur: durs.length ? durs.reduce((a, g) => a + g.dur, 0) / durs.length : null };
+}
+async function loadDash_rec() {
+  try {
+    const h = await history(), s = summary(h.games);
+    $('rec').innerHTML = s.n ? `${s.n} game${s.n > 1 ? 's' : ''} played · ${s.w} won · ${s.rate} win rate` : 'Finish a game to start your record.';
+  } catch (e) { $('rec').textContent = ''; }
+}
+async function loadProfile(uid) {
+  const el = $('prof');
+  el.innerHTML = '<div class="card" style="margin:20px 0"><p class="mut">Loading…</p></div>';
+  let h;
+  try { h = await history(uid || null); } catch (e) { el.innerHTML = `<div class="card" style="margin:20px 0"><p>${esc(errMsg(e))}</p></div>`; return; }
+  const gs = h.games, s = summary(gs), me = h.me, name = h.name ? unesc(h.name) : 'Player';
+  const tile = (v, l) => `<div class="tile"><b>${v}</b><span>${l}</span></div>`;
+  const mode = x => { const a = gs.filter(g => !!g.exp === x), w = a.filter(g => g.won).length; return [a.length, w, pct(w, a.length)]; };
+  const tot = k => gs.reduce((a, g) => a + SS(g, k), 0);
+  // Opponents: games together, and who finished ahead.
+  const opp = {};
+  gs.forEach(g => g.st.forEach(o => { if (o.uid === h.uid) return;
+    const r = opp[o.uid] = opp[o.uid] || { uid: o.uid, name: o.name, n: 0, ahead: 0, won: 0 };
+    r.n++; r.name = r.name || o.name; if (g.place < o.place) r.ahead++; if (o.place === 1) r.won++; }));
+  const opps = Object.values(opp).sort((a, b) => b.n - a.n).slice(0, 8);
+  const placeTxt = g => g.won ? '<span class="pill win">🏆 Won</span>' : `<span class="pill">${ord(g.place)}</span>`;
+  const gameRow = g => `<details class="hist"><summary>
+     <span class="hdate">${fdate(g.at)}</span>${placeTxt(g)}<span class="hvp">${g.vp} pts</span>
+     <span class="hmode mut small">${g.exp ? 'Expansion' : 'Original'} · ${g.st.length} players · ${mins(g.dur)}</span></summary>
+     <table class="stand">${g.st.map(o => `<tr class="${o.uid === h.uid ? 'you' : ''}"><td>${ord(o.place)}</td><td><span class="d" style="background:${esc(o.color || '#888')}"></span>${o.uid === h.uid ? '<b>' + nm(o.name) + '</b>' : `<a href="#profile/${o.uid}">${nm(o.name)}</a>`}</td><td>${o.vp} pts</td></tr>`).join('')}</table>
+     <p class="small mut">Room ${esc(g.code)} · ${g.turns} turns${g.lr ? ' · held Longest Road' : ''}${g.sa ? ' · held Strongest Army' : ''}
+     · built ${SS(g, 'settle')} settlements, ${SS(g, 'city')} cities, ${SS(g, 'road')} roads</p></details>`;
+  const [on, ow, orate] = mode(false), [en, ew, erate] = mode(true);
+  el.innerHTML = `
+  <div class="card" style="margin:20px 0">
+   <div class="row phead"><span class="pav">${esc(name[0] || '?').toUpperCase()}</span>
+    <div><h2 style="margin:0">${esc(name)}</h2><p class="small mut" style="margin:2px 0 0">${h.since ? 'Playing since ' + fdate(h.since) : ''}${!me ? ' · <a href="#profile">Back to your profile</a>' : ''}</p></div></div>
+   ${me && USER && USER.is_anonymous ? '<div class="notice" style="margin-top:14px">Guest history stays with this browser and is lost if you sign out. <a href="#register">Create an account</a> to keep it.</div>' : ''}
+  </div>
+  ${s.n ? `
+  <div class="tiles">${tile(s.n, 'Games played')}${tile(s.w, 'Wins')}${tile(s.rate, 'Win rate')}${tile(s.avg, 'Average points')}${tile(s.streak, 'Current win streak')}${tile(s.best, 'Best win streak')}</div>
+  <div class="grid2" style="margin-top:18px">
+   <div class="card"><h2>By game type</h2><table class="stand">
+    <tr><th></th><th>Games</th><th>Wins</th><th>Win rate</th></tr>
+    <tr><td>Original (up to 4)</td><td>${on}</td><td>${ow}</td><td>${orate}</td></tr>
+    <tr><td>Expansion (up to 6)</td><td>${en}</td><td>${ew}</td><td>${erate}</td></tr></table>
+    <p class="small mut">Average game: ${mins(s.dur)}</p></div>
+   <div class="card"><h2>Career totals</h2><table class="stand kv">
+    <tr><td>Settlements built</td><td>${tot('settle')}</td><td>Cities built</td><td>${tot('city')}</td></tr>
+    <tr><td>Roads built</td><td>${tot('road')}</td><td>Dev cards bought</td><td>${tot('devb')}</td></tr>
+    <tr><td>Knights played</td><td>${gs.reduce((a, g) => a + (g.k || 0), 0)}</td><td>Cards stolen</td><td>${tot('stole')}</td></tr>
+    <tr><td>Longest Road at end</td><td>${gs.filter(g => g.lr).length}</td><td>Strongest Army at end</td><td>${gs.filter(g => g.sa).length}</td></tr>
+    <tr><td>Player trades</td><td>${tot('pT')}</td><td>Bank trades</td><td>${tot('bankT')}</td></tr>
+    <tr><td>Sevens rolled</td><td>${tot('sevens')}</td><td>Times robbed</td><td>${tot('robbed')}</td></tr></table></div>
+  </div>
+  ${opps.length ? `<div class="card" style="margin-top:18px"><h2>Rivals</h2><table class="stand">
+    <tr><th>Player</th><th>Games together</th><th>${me ? 'You' : esc(name)} finished ahead</th><th>They won</th></tr>
+    ${opps.map(o => `<tr><td><a href="#profile/${o.uid}">${nm(o.name)}</a></td><td>${o.n}</td><td>${o.ahead} (${pct(o.ahead, o.n)})</td><td>${o.won}</td></tr>`).join('')}</table></div>` : ''}
+  <div class="card" style="margin-top:18px"><h2>Game history</h2>${gs.map(gameRow).join('')}</div>`
+  : `<div class="card"><h2>No finished games yet</h2><p class="mut">${me ? 'Finish an online game and your results, stats and history will show up here.' : 'This player has no finished games yet.'}</p><a class="btn pri" href="#dash">Back to dashboard</a></div>`}`;
 }
 async function createGame() {
   const { data, error } = await sb.rpc('create_game', { p_max: +$('c-max').value });
