@@ -56,3 +56,16 @@ a{color:#2b8ad6}
 .foot{color:#cfe0ef;background:#0007;margin-top:30px;padding:10px 0}.foot .fcols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:20px}
 .foot b{color:#fff;display:block;margin-bottom:6px}.foot a{display:block;color:#cfe0ef;text-decoration:none;font-size:14px;padding:2px 0}.foot a:hover{color:#fff}.copy{opacity:.6;margin:4px 0 6px}
 @media(max-width:760px){.choices,.foot .fcols{grid-template-columns:1fr}.nav{gap:10px;flex-wrap:nowrap}.logo{font-size:17px}.logo svg{width:28px;height:28px}.who{display:none}.nav>a:not(.btn){display:none}header.top{padding:10px 14px}.choice.rec{margin-top:8px}}
+
+.drec{margin-top:6px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.tile{background:var(--card);border-radius:14px;padding:14px 10px;text-align:center;box-shadow:0 10px 30px #0004;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:26px}.tile span{font-size:12px;color:var(--mut);font-weight:600}
+.phead{gap:14px}.pav{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:26px;font-weight:800;background:var(--leaf);color:#fff;flex:none}
+.stand{border-collapse:collapse;width:100%;font-size:14px}.stand td,.stand th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+.stand th{font-size:12px;color:var(--mut)}.stand tr.you td{font-weight:700}.stand.kv td:nth-child(even){font-weight:700;text-align:right;padding-right:14px}
+.d{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:7px;border:1px solid #0005;vertical-align:-1px}
+.hist{border-bottom:1px solid var(--line)}.hist summary{display:flex;align-items:center;gap:12px;padding:10px 0;cursor:pointer;flex-wrap:wrap}
+.hist[open]{padding-bottom:10px}.hdate{min-width:96px;font-weight:600}.hvp{font-weight:700;min-width:50px}.hmode{margin-left:auto}
+.pill.win{background:#ffe9a8;color:#6b4a00}:root[data-theme=dark] .hist .pill{background:#22344a;color:var(--ink)}:root[data-theme=dark] .hist .pill.win{background:#5a4510;color:#ffe08a}
+@media(max-width:760px){.tiles{grid-template-columns:repeat(3,1fr)}.hmode{margin-left:0;width:100%}.stand.kv td{font-size:13px}}

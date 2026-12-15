@@ -36,6 +36,13 @@ Supabase > **Authentication > URL Configuration**: set **Site URL** to your site
 Open the site, play as a guest or sign in, click **Create room**, and send friends the link or 5-letter code.
 The host clicks **Start game** once 3 to 6 players are in. Everyone then rolls the dice for turn order: highest goes first, ties roll again.
 
+## Profiles and game history
+When an online game ends, the database records the result automatically (a trigger on `games` fills `game_results` and
+`player_results`). Each player's **Profile** page (header link, or `index.html#profile`) shows games played, wins, win rate,
+average points, win streaks, results by game type, career totals, rivals, and every past game with its final standings.
+Click a player's name to see their profile. Guest history stays with that browser's guest account; creating an account
+from the guest keeps it. Test games on one device are not recorded.
+
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.
 - A determined player could read other hands with browser developer tools. That's fine among friends.
