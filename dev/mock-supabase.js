@@ -19,7 +19,8 @@ const RPC={
  start_game:({p_id,p_state})=>upd(p_id,g=>{g.state=JSON.parse(JSON.stringify(p_state));g.status='playing';g.version++}),
  save_state:({p_id,p_version,p_state,p_finished})=>{let v=null;upd(p_id,g=>{if(g.version!=p_version||!mem(g))return false;g.state=p_state;g.version++;if(p_finished)g.status='finished';v=g.version});return v},
  add_chat:({p_id,p_text})=>{upd(p_id,g=>{g.chat.push({uid:AS,name:me().user_metadata.name,t:new Date().toISOString(),x:p_text})})},
- leave_game:()=>null};
+ leave_game:()=>null,
+ player_history:({p_uid}={})=>{const u=p_uid||AS,h=JSON.parse(localStorage.getItem('history')||'{}');return{uid:u,me:u==AS,name:(users[u]||{user_metadata:{name:'Player'}}).user_metadata.name,since:'2026-12-01T00:00:00Z',games:h[u]||[]}}};
 window.supabase={createClient:()=>({
  auth:{getSession:async()=>({data:{session:AS?{user:me()}:null}}),onAuthStateChange:f=>{setTimeout(()=>f('INITIAL_SESSION',AS?{user:me()}:null));return{data:{subscription:{unsubscribe(){}}}}},
   signOut:async()=>{sessionStorage.removeItem('as')},signInAnonymously:async()=>({error:null}),updateUser:async x=>({data:{user:me()}})},

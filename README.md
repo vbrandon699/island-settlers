@@ -49,6 +49,13 @@ Moves made while offline are retried once the connection returns.
 
 For testing, add `&tl=SECONDS` to the host's game URL before starting (or to a test-mode URL) to use a shorter limit.
 
+## Profiles and game history
+When an online game ends, the database records the result automatically (a trigger on `games` fills `game_results` and
+`player_results`). Each player's **Profile** page (header link, or `index.html#profile`) shows games played, wins, win rate,
+average points, win streaks, results by game type, career totals, rivals, and every past game with its final standings.
+Click a player's name to see their profile. Guest history stays with that browser's guest account; creating an account
+from the guest keeps it. Test games on one device are not recorded.
+
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.
 - A determined player could read other hands with browser developer tools. That's fine among friends.
@@ -68,4 +75,4 @@ Direct link: `game.html?test=4` (3 to 6 players; add `&exp=1` for the expansion 
 GitHub Pages lets browsers cache pages for up to 10 minutes. Each time you change the site, bump the number in
 `version.json` and the matching `BUILD="…"` at the top of `index.html` and `game.html` (all three must agree).
 Open pages that see a newer `version.json` reload themselves once with a fresh copy.
-Also bump `?v=` on `site.css` / `common.js` in `index.html` when those files change.
+Also bump `?v=` on `site.css` / `common.js` in `index.html`, and on `sfx.js` in `game.html`, when those files change.
