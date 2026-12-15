@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Island Settlers</title>
-<script>const BUILD="16";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
+<script>const BUILD="17";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>const _t=localStorage.getItem("theme");if(_t)document.documentElement.dataset.theme=_t</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
-<script src="sfx.js?v=13"></script>
+<script src="sfx.js?v=17"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#0f1b2d;--pn:#1c2b44;--tx:#e8eef7;--bd:#38507a;color-scheme:dark}
@@ -114,7 +114,7 @@ const sh=a=>{for(let i=a.length;i>1;){let j=Math.random()*i--|0;[a[i],a[j]]=[a[j
 const rep=(t,n)=>Array(n).fill(t),zero=()=>({wood:0,brick:0,sheep:0,wheat:0,ore:0});
 const sum=o=>R5.reduce((a,r)=>a+o[r],0),rd=v=>Math.round(v*10)/10;
 // Online, other players' hands are hidden: their res only holds local changes since the last save, and nr is their card count.
-const ONL=()=>!TEST,hid=i=>ONL()&&SEATS[i]!=UID,nres=i=>sum(G.P[i].res)+(hid(i)?G.P[i].nr||0:0),op=o=>{if(ONL())OPS.push(o)};
+const hid=i=>SEATS[i]!=UID,nres=i=>sum(G.P[i].res)+(hid(i)?G.P[i].nr||0:0),op=o=>{OPS.push(o)};
 const cur=()=>G.P[G.t],nm=p=>`<span class="tag" style="background:${p.c};color:${fg(p.c)}">${p.n}</span>`;
 const fmt=o=>R5.filter(r=>o[r]).map(r=>o[r]+EM[r]).join(' ');
 // Per-player game stats for the post-game recap, kept on each player (p.s) so they survive seat reordering.
@@ -283,9 +283,7 @@ function moveRob(i){G.rob=i;inc(cur(),'rob');G.mode=null;lg(nm(cur())+' moved th
  if(vs.length==1)steal(vs[0]);else if(vs.length)modal('<h3>Steal a card from</h3>'+vs.map(j=>`<button onclick="steal(${j})">${nm(G.P[j])} (${nres(j)} cards)</button> `).join(''))}
 function steal(j){closeM();if(!myTurn())return;doSteal(j);render()}
 function doSteal(j){const v=G.P[j];
- if(ONL()){const k='s'+Date.now().toString(36)+(Math.random()*1e6|0);inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,k,x:`🔒 You stole {{r}} from ${nm(v)} (only you see this)`});op({steal:SEATS[j],u:SEATS[G.t],k});return}
- const a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
- v.res[r]--;cur().res[r]++;inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`})}
+ const k='s'+Date.now().toString(36)+(Math.random()*1e6|0);inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,k,x:`🔒 You stole {{r}} from ${nm(v)} (only you see this)`});op({steal:SEATS[j],u:SEATS[G.t],k})}
 function pick(title,o){M={s:zero(),title,...o};SYNC=o.sync||null;drawP()}
 function drawP(){const t=sum(M.s);modal(`<h3>${M.title}</h3>`+R5.map(r=>`<div class="row">${EM[r]} ${r} <button onclick="padj('${r}',-1)">−</button><b>${M.s[r]}</b><button onclick="padj('${r}',1)">+</button>${M.max?`<small>of ${M.max[r]}</small>`:''}</div>`).join('')+`<button class="go" ${t==M.need?'':'disabled'} onclick="pdone()">Confirm (${t}/${M.need})</button>`)}
 function padj(r,d){const n=M.s[r]+d;if(n<0||(M.max&&n>M.max[r])||sum(M.s)+d>M.need)return;M.s[r]=n;drawP()}
@@ -303,7 +301,7 @@ function playDev(t){const p=cur(),d=p.dev.find(x=>x.t==t&&!x.f);closeM();p.dev.s
  if(t=='yop')pick('Take any 2 resources from the bank',{need:2,ok:s=>{const p=cur();R5.forEach(r=>{const n=Math.min(s[r],G.bank[r]);inc(p,'yopN',n);p.res[r]+=n;G.bank[r]-=n})}});
  if(t=='mono')modal('<h3>Monopoly: choose a resource</h3>'+R5.map(r=>`<button onclick="mono('${r}')">${EM[r]} ${r}</button> `).join(''));
  chk();render()}
-function mono(r){closeM();if(ONL()){op({mono:r});lg(`${nm(cur())} took {{mono}}${EM[r]}`);render();return}let n=0;G.P.forEach(q=>{if(q!=cur()){inc(q,'monoLost',q.res[r]);n+=q.res[r];cur().res[r]+=q.res[r];q.res[r]=0}});inc(cur(),'monoN',n);lg(`${nm(cur())} took ${n}${EM[r]}`);render()}
+function mono(r){closeM();op({mono:r});lg(`${nm(cur())} took {{mono}}${EM[r]}`);render()}
 const ratio=(p,r)=>{let x=4;for(const i in G.V){const v=G.V[i];if(v.b&&v.b.p==G.P.indexOf(p)&&v.port)x=Math.min(x,v.port=='any'?3:v.port==r?2:4)}return x};
 function trade(){T={g:zero(),r:zero()};drawT()}
 function drawT(){const p=cur(),rows=k=>R5.map(r=>`<div class="row">${EM[r]} <button onclick="tadj('${k}','${r}',-1)">−</button><b>${T[k][r]}</b><button onclick="tadj('${k}','${r}',1)">+</button></div>`).join('');
@@ -312,7 +310,7 @@ function drawT(){const p=cur(),rows=k=>R5.map(r=>`<div class="row">${EM[r]} <but
  const can=sum(T.g)&&get&&R5.every(r=>p.res[r]>=T.g[r]);
  modal(`<h3>Trade</h3><div class="cols"><div><h4>You give</h4>${rows('g')}</div><div><h4>You get</h4>${rows('r')}</div></div>
  <button class="go" ${bankOK&&can?'':'disabled'} onclick="bankT()">Bank${gr?` (${rt}:1)`:''}</button>`+
- `<button ${can?'':'disabled'} onclick="offerAll()">Offer to all</button> `+G.P.map((q,j)=>j==G.t?'':`<button ${can&&(ONL()?nres(j)>=sum(T.r):R5.every(r=>q.res[r]>=T.r[r]))?'':'disabled'} onclick="offer(${j})">Offer to ${nm(q)}</button> `).join('')+' <button onclick="closeM()">Cancel</button>')}
+ `<button ${can?'':'disabled'} onclick="offerAll()">Offer to all</button> `+G.P.map((q,j)=>j==G.t?'':`<button ${can&&nres(j)>=sum(T.r)?'':'disabled'} onclick="offer(${j})">Offer to ${nm(q)}</button> `).join('')+' <button onclick="closeM()">Cancel</button>')}
 function tadj(k,r,d){T[k][r]=Math.max(0,T[k][r]+d);drawT()}
 function swap(q){const p=cur();R5.forEach(r=>{p.res[r]+=T.r[r]-T.g[r];if(q)q.res[r]+=T.g[r]-T.r[r]})}
 function bankT(){swap();inc(cur(),'bankT');inc(cur(),'bankGive',sum(T.g));inc(cur(),'bankGet',sum(T.r));R5.forEach(r=>G.bank[r]+=T.g[r]-T.r[r]);lg(`${nm(cur())} traded ${fmt(T.g)} for ${fmt(T.r)} with the bank`);closeM();render()}
@@ -326,7 +324,7 @@ function drawWait(){const o=G.offer;modal(`<h3>Waiting for an answer…</h3><p>Y
 function cancelOffer(){if(!G.offer)return;G.offer=null;lg(nm(cur())+' withdrew a trade offer');SYNC=null;closeM();render()}
 function decl(){const o=G.offer;if(!o||!o.to.includes(ME))return;o.dec.push(ME);lg(nm(G.P[ME])+' declined the trade');if(o.to.every(i=>o.dec.includes(i))){lg(nm(cur())+'’s offer was declined by everyone');G.offer=null}SYNC=null;closeM();render()}
 function acc(){const o=G.offer,j=ME;if(!o||!o.to.includes(j)||o.dec.includes(j))return;
- if(!R5.every(r=>G.P[j].res[r]>=o.r[r]&&(ONL()||cur().res[r]>=o.g[r]))){toast('Not enough resources for this trade');return}
+ if(!R5.every(r=>G.P[j].res[r]>=o.r[r])){toast('Not enough resources for this trade');return}
  R5.forEach(r=>{cur().res[r]+=o.r[r]-o.g[r];G.P[j].res[r]+=o.g[r]-o.r[r]});{const a=cur(),b=G.P[j];inc(a,'pT');inc(b,'pT');inc(a,'pGive',sum(o.g));inc(a,'pGet',sum(o.r));inc(b,'pGive',sum(o.r));inc(b,'pGet',sum(o.g));incK(a,'with',b.n);incK(b,'with',a.n)}lg(`${nm(cur())} traded ${fmt(o.g)} for ${fmt(o.r)} with ${nm(G.P[j])}`);G.offer=null;SYNC=null;closeM();render()}
 // 5-6 players: after each turn, every other player in order gets a Special Building Phase (build or buy dev cards only).
 const canBuild=i=>{const p=G.P[i],c=p.cnt;if(hid(i))return G.cb?!!G.cb[i]:true;return afford(p,'road')&&c.road<15||afford(p,'settle')&&c.settle<5||afford(p,'city')&&c.settle>0&&c.city<4||afford(p,'dev')&&G.deck.length>0};
@@ -464,13 +462,11 @@ function rlog(){const f=$('lf').value,K={roll:/rolled/,res:/receives|stole|took|
  const a=G.log.slice().reverse().map(x=>typeof x=='string'?x:x.p==ME?x.x:null).map(x=>x&&x.replace(/\{\{\w+\}\}/g,'…')).filter(x=>x&&(f=='all'||x[0]=='—'||K[f].test(x)));
  $('evc').textContent=(G.evn||0)+' events';$('lg').innerHTML=a.map(x=>x[0]=='—'?`<div class="sep">${x}</div>`:`<div>${x}</div>`).join('');$('lg').scrollTop=1e5}
 function rch(){const c=CHAT||[];$('ch').innerHTML=c.length?c.map(m=>{const me=m.uid==UID,si=SEATS.indexOf(m.uid),col=si>=0?COL[si]:'inherit';return `<div class="m ${me?'me':''}"><small><b style="color:${col=='#f2f2f2'?'inherit':col}">${esc(m.name)}</b> ${new Date(m.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small><span>${esc(m.x)}</span></div>`}).join(''):'<small class="em">No messages yet. Say hello!</small>';$('ch').scrollTop=1e5}
-async function send(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';if(TEST){CHAT.push({uid:UID,name:G.P[ME].n,t:new Date().toISOString(),x:v});rch();return}const{error}=await sb.rpc('add_chat',{p_id:GID,p_text:v});if(error){toast(error.message);$('ci').value=v}}
+async function send(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';const{error}=await sb.rpc('add_chat',{p_id:GID,p_text:v});if(error){toast(error.message);$('ci').value=v}}
 // ===================== Online play =====================
 const CFG=window.ISLAND_CONFIG||{},CONFIGURED=CFG.SUPABASE_URL&&!CFG.SUPABASE_URL.includes('YOUR-PROJECT');
 const sb=CONFIGURED&&window.supabase?window.supabase.createClient(CFG.SUPABASE_URL,CFG.SUPABASE_ANON_KEY):null;
 const QS=new URLSearchParams(location.search),CODE=(QS.get('code')||'').toUpperCase();
-// Test mode (game.html?test=4, add &exp=1 for the expansion): one device plays every seat, nothing is sent online.
-const TEST=QS.has('test'),TN=Math.min(6,Math.max(3,+QS.get('test')||4)),TX=QS.get('exp')=='1'||TN>4,TKEY='is-test-'+TN+(TX?'x':'');let AUTO=true;
 let ACTED=false,FORCE=false,QUIET=0,PRES=null,LIVE=false,TRIED='',WARNED='';
 let ME=-1,UID=null,GID=null,VER=0,SEATS=[],CHAT=[],ROW=null,STATUS=null,REMOTE=false,SYNC=null,LASTJSON='',PENDING=null,PUSHING=false,LATEST=null,OPS=[],BASE={};
 const netErr=e=>!navigator.onLine||/fetch|network|timeout|load failed/i.test(e&&e.message||'');
@@ -483,7 +479,7 @@ const joinUrl=()=>new URL('index.html?join='+CODE,location.href).href;
 // Hands are private: the server keeps everyone's cards. We send the shared state, how each hand changed
 // since the last save (BASE), and moves only the server can finish (OPS: buying, playing a card, stealing, monopoly).
 const hands=()=>{const o={};(G.seats||[]).forEach((u,i)=>o[u]={...G.P[i].res});return o};
-function queuePush(){if(TEST)return testSaved();if(!G||STATUS!='playing'||!GID)return;const j=ser();if(j==LASTJSON&&!OPS.length)return;LASTJSON=j;
+function queuePush(){if(!G||STATUS!='playing'||!GID)return;const j=ser();if(j==LASTJSON&&!OPS.length)return;LASTJSON=j;
  const now=hands(),d={};for(const u in now){const b=BASE[u]||zero(),x={};let any=0;R5.forEach(r=>{const v=now[u][r]-b[r];if(v){x[r]=v;any=1}});if(any)d[u]=x}BASE=now;
  if(PENDING){for(const u in d){const t=PENDING.d[u]=PENDING.d[u]||{};for(const r in d[u])t[r]=(t[r]||0)+d[u][r]}PENDING.j=j;PENDING.o.push(...OPS)}else PENDING={j,d,o:[...OPS]};OPS=[];
  if(!PUSHING)flush()}
@@ -547,7 +543,6 @@ async function reload(force){const{data,error}=await sb.rpc('game_view',{p_code:
  GID=data.id;if(force)VER=-1;onRow(data)}
 
 async function boot(){
- if(TEST)return bootTest();
  if(!CONFIGURED){modal('<h3>Not connected yet</h3><p>Fill in <code>config.js</code> with your Supabase details first.</p>');return}
  if(!CODE){location.href='index.html';return}
  const{data:{session}}=await sb.auth.getSession();
@@ -620,31 +615,6 @@ function timeOut(){const me=ME,k0=G.tk;FORCE=true;ACTED=false;QUIET=Date.now();
    for(let k=0;k<12&&tKey()==k0;k++)if(!autoStep())break}}
  finally{ME=me;FORCE=false}
  render();if(G.to&&G.to.q.includes(me))toast(G.to.d?'Time’s up: cards were discarded for you at random':'Time’s up: your turn was finished for you')}
-// ===================== Test mode =====================
-const TNAMES=['Red','Blue','Orange','White','Green','Brown'];
-function bootTest(){STATUS='playing';GID='test';let g=null;
- if(!QS.has('new'))try{g=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
- if(g&&g.seats&&g.P)G=g;else{newGame(TNAMES.slice(0,TN),TX);G.seats=G.P.map((_,i)=>'t'+i)}
- if(QS.has('tl'))G.tl=Math.max(3,+QS.get('tl')||300)*1000;
- if(QS.has('new')){QS.delete('new');history.replaceState(null,'','game.html?'+QS)}
- SEATS=G.seats;ME=actor();UID=SEATS[ME];document.title='Test game · Island Settlers';
- $('room').textContent='· test game';setInterval(tick,1000);
- const t=document.createElement('section');t.className='pn';t.id='tb';$('R').prepend(t);testBar();render()}
-// Whose screen should be showing: players who must discard, then players answering a trade, then the current player.
-function actor(){if(G.win!=null)return G.t;const o=G.offer;
- if(G.mode=='discard'&&G.disq&&G.disq.length)return G.disq[0];
- if(o){const w=o.to.find(i=>!o.dec.includes(i));if(w!=null)return w}
- return G.t}
-function seat(i,why){i=+i;if(i==ME)return;ME=i;UID=SEATS[i];if(SYNC!='win')SYNC=null;closeM();if(why)toast('Now playing as '+G.P[i].n+why);render()}
-function testSaved(){if(!G)return;try{localStorage.setItem(TKEY,ser())}catch(e){}
- if(AUTO&&!G.rolling){const a=actor();if(a!=ME)return seat(a,G.mode=='discard'?' (discard)':G.offer?' (answer the trade)':'')}testBar()}
-function testBar(){const t=$('tb');if(!t||!G)return;
- t.innerHTML=`<h4>🧪 Test mode <small style="opacity:.6;font-weight:400">${TX?'expansion':'original'} · ${TN} players</small></h4>
- <div class="row"><label for="tsel" style="white-space:nowrap">Playing as</label><select id="tsel" onchange="AUTO=false;seat(this.value)" style="flex:1;font:inherit;background:var(--bd);color:var(--tx);border:0;border-radius:6px;padding:5px">${G.P.map((p,i)=>`<option value="${i}" ${i==ME?'selected':''}>${p.n}${i==G.t?' (turn)':''}</option>`).join('')}</select></div>
- <label class="row" style="cursor:pointer"><input type="checkbox" style="width:auto;margin:0" ${AUTO?'checked':''} onchange="AUTO=this.checked;if(AUTO)testSaved()"> Switch players automatically</label>
- <div class="row"><button onclick="if(confirmNew())location.href='game.html?test=${TN}${TX&&TN<5?'&exp=1':''}&new=1'">New test game</button><a href="index.html"><button>Dashboard</button></a></div>
- <small style="opacity:.65">Nothing here is saved online. Your test game is kept on this device only.</small>`}
-function confirmNew(){return G.win!=null||G.log.length<3||window.confirm('Start a new test game? This one will be lost.')}
 G=null;boot();
 
 </script></body></html>

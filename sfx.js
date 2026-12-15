@@ -66,9 +66,9 @@ async function toggleAlerts(){localStorage.setItem('alertsAsked','1');
 // ---- "Your turn" alert: chime, flashing tab title, and a notification while the tab is in the background ----
 let FLASH=null;const away=()=>document.hidden||!document.hasFocus();
 function flashTitle(m){stopFlash();let k=0;FLASH=setInterval(()=>{document.title=++k%2?m:'Island Settlers'},1000);document.title=m}
-function stopFlash(){if(FLASH){clearInterval(FLASH);FLASH=null}try{document.title=G&&G.t==ME&&G.win==null&&!TEST?'▶ Your turn · Island Settlers':TEST?'Test game · Island Settlers':'Island Settlers'}catch(e){}}
+function stopFlash(){if(FLASH){clearInterval(FLASH);FLASH=null}try{document.title=G&&G.t==ME&&G.win==null?'▶ Your turn · Island Settlers':'Island Settlers'}catch(e){}}
 addEventListener("focus",stopFlash);addEventListener("DOMContentLoaded",sfxButtons);document.addEventListener('visibilitychange',()=>{if(!document.hidden)stopFlash()});
-function alertMe(kind,title,body){play(kind);if(TEST)return;
+function alertMe(kind,title,body){play(kind);
  if(!away()){document.title=kind=='turn'?'▶ Your turn · Island Settlers':'Island Settlers';return}
  flashTitle('▶ '+title);
  if(ALERTS&&'Notification' in window&&Notification.permission=='granted')try{
@@ -97,7 +97,7 @@ function sfxTick(){if(!G)return;const s=sig(),p=SIG;SIG=s;if(!p||p.g!=s.g)return
  if(s.long!=p.long&&s.long!=null||s.army!=p.army&&s.army!=null)n.push('award');
  // stagger so two sounds from one move don't blur together
  n.forEach((k,i)=>setTimeout(()=>play(k),i*220));
- if(s.me!=p.me)return; // test mode seat switch, not a real turn change
+ if(s.me!=p.me)return; // seat changed, not a real turn change
  if(s.mine&&(!p.mine||s.phase=='sbp'&&p.phase!='sbp'))
   setTimeout(()=>alertMe('turn',s.phase=='sbp'?'Special building phase':s.phase=='order'?'Roll for turn order':s.phase=='setup'?'Your turn to place':'Your turn!',
    s.phase=='setup'?'Place your settlement and road.':s.phase=='sbp'?'You may build now.':`It's your turn in room ${typeof CODE!='undefined'?CODE:''}.`),n.length*220);

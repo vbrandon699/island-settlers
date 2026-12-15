@@ -47,14 +47,14 @@ or **Open** under *Your games*, puts you back in your seat with the latest board
 (green dot) and who is offline. If the connection drops, a banner says so and the game reloads itself when it's back.
 Moves made while offline are retried once the connection returns.
 
-For testing, add `&tl=SECONDS` to the host's game URL before starting (or to a test-mode URL) to use a shorter limit.
+For testing, add `&tl=SECONDS` to the host's game URL before starting to use a shorter limit.
 
 ## Profiles and game history
 When an online game ends, the database records the result automatically (a trigger on `games` fills `game_results` and
 `player_results`). Each player's **Profile** page (header link, or `index.html#profile`) shows games played, wins, win rate,
 average points, win streaks, results by game type, career totals, rivals, and every past game with its final standings.
 Click a player's name to see their profile. Guest history stays with that browser's guest account; creating an account
-from the guest keeps it. Test games on one device are not recorded.
+from the guest keeps it.
 
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.
@@ -72,13 +72,8 @@ from the guest keeps it. Test games on one device are not recorded.
 2. `npm i pg`, then `node dev/pg-shim.mjs` (set `PGURL` if your database isn't `postgres://postgres@localhost:5433/t1`).
 3. Copy the site to a temp folder, swap the Supabase script tag for `dev/mock-supabase.js`, serve it on port 8123,
    and open `index.html?as=u1`, `?as=u2`, `?as=u3` in tabs of one browser. `node dev/t.mjs` plays a whole game automatically; `node dev/t-timer.mjs` lets every turn time out.
-   `node dev/t-reconnect.mjs` checks offline moves and rejoining; `node dev/t-testmode.mjs test=4` (or `"test=6&exp=1"`) plays a test-mode game to a win.
+   `node dev/t-reconnect.mjs` checks offline moves and rejoining.
 
-## Test mode (one device)
-On the dashboard, **Test game (one device)** starts a game where you control every seat from one screen.
-It switches automatically to whoever needs to act (discarding on a 7, answering a trade offer, then the current player),
-or you can pick a seat yourself. Test games are kept in this browser only and never touch Supabase.
-Direct link: `game.html?test=4` (3 to 6 players; add `&exp=1` for the expansion with 3 or 4; 5 and 6 are always the expansion).
 
 ## Making updates show up
 GitHub Pages lets browsers cache pages for up to 10 minutes. Each time you change the site, bump the number in
