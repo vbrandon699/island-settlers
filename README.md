@@ -55,4 +55,4 @@ Direct link: `game.html?test=4` (3 to 6 players; add `&exp=1` for the expansion 
 GitHub Pages lets browsers cache pages for up to 10 minutes. Each time you change the site, bump the number in
 `version.json` and the matching `BUILD="…"` at the top of `index.html` and `game.html` (all three must agree).
 Open pages that see a newer `version.json` reload themselves once with a fresh copy.
-Also bump `?v=` on `site.css` / `common.js` in `index.html` when those files change.
+Also bump `?v=` on `site.css` / `common.js` in `index.html`, and on `sfx.js` in `game.html`, when those files change.
