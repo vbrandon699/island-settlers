@@ -187,13 +187,15 @@ begin
 end $$;
 
 -- A player saves their move: the new shared state, how each hand changed (p_delta: {uid: {wood: +1, ...}}),
--- and moves only the server may resolve (p_ops): buy, play a card, clear new-card flags, steal, monopoly.
+-- and moves only the server may resolve (p_ops): buy, play a card, clear new-card flags, steal, monopoly,
+-- and a timed-out player's random discard. When the turn timer finishes an idle player's turn from another
+-- player's page, clr and steal name that player in "u".
 -- Returns the caller's view, or null if someone else saved first (reload and try again).
 drop function if exists public.save_state(uuid, int, jsonb, boolean);
 create or replace function public.save_state(p_id uuid, p_version int, p_state jsonb, p_delta jsonb default '{}'::jsonb, p_ops jsonb default '[]'::jsonb)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare g public.games; s public.game_secrets; st jsonb := p_state; h jsonb; dk jsonb; pl jsonb; me text := auth.uid()::text;
-  k text; d jsonb; r text; n int; tot int; i int; myi int; v text; op jsonb; em jsonb := '{"wood":"🌲","brick":"🧱","sheep":"🐑","wheat":"🌾","ore":"⛰️"}';
+  k text; d jsonb; r text; n int; tot int; i int; myi int; v text; op jsonb; who text; wi int; em jsonb := '{"wood":"🌲","brick":"🧱","sheep":"🐑","wheat":"🌾","ore":"⛰️"}';
 begin
   select * into g from games where id = p_id for update;
   if not found or g.version <> p_version or g.status <> 'playing'
@@ -221,18 +223,31 @@ begin
       if i is null then return null; end if;
       h := jsonb_set(h, array[me, 'dev'], (h->me->'dev') - i);
     elsif op ? 'clr' then
-      h := jsonb_set(h, array[me, 'dev'], coalesce((select jsonb_agg(x || '{"f":0}'::jsonb order by o) from jsonb_array_elements(h->me->'dev') with ordinality a(x, o)), '[]'::jsonb));
+      who := coalesce(op->>'u', me);
+      if not h ? who then return null; end if;
+      h := jsonb_set(h, array[who, 'dev'], coalesce((select jsonb_agg(x || '{"f":0}'::jsonb order by o) from jsonb_array_elements(h->who->'dev') with ordinality a(x, o)), '[]'::jsonb));
+    elsif op ? 'disc' then
+      -- a timed-out player discards n random cards to the bank
+      v := op->>'disc'; n := least(coalesce((op->>'n')::int, 0), 20);
+      if not h ? v then return null; end if;
+      for i in 1 .. n loop
+        select e.key into r from jsonb_each_text(h->v->'res') e, generate_series(1, e.value::int) order by random() limit 1;
+        exit when r is null;
+        h := jsonb_set(h, array[v, 'res', r], to_jsonb((h->v->'res'->>r)::int - 1));
+        st := jsonb_set(st, array['bank', r], to_jsonb(coalesce((st->'bank'->>r)::int, 0) + 1));
+      end loop;
     elsif op ? 'steal' then
-      v := op->>'steal';
-      if not h ? v or v = me then return null; end if;
+      v := op->>'steal'; who := coalesce(op->>'u', me);
+      select (o - 1)::int into wi from jsonb_array_elements_text(st->'seats') with ordinality a(u, o) where u = who;
+      if not h ? v or not h ? who or v = who then return null; end if;
       select e.key into r from jsonb_each_text(h->v->'res') e, generate_series(1, e.value::int) order by random() limit 1;
       if r is not null then
         h := jsonb_set(h, array[v, 'res', r], to_jsonb((h->v->'res'->>r)::int - 1));
-        h := jsonb_set(h, array[me, 'res', r], to_jsonb((h->me->'res'->>r)::int + 1));
+        h := jsonb_set(h, array[who, 'res', r], to_jsonb((h->who->'res'->>r)::int + 1));
       end if;
-      -- fill in the stealer's private log line (the client wrote it with a {{r}} placeholder)
+      -- fill in the stealer's private log line (the client wrote it with a {{r}} placeholder); only the stealer sees it
       st := st || jsonb_build_object('log', (select jsonb_agg(case when jsonb_typeof(x) = 'object' and x->>'k' = op->>'k'
-          then x || jsonb_build_object('x', replace(coalesce(x->>'x', ''), '{{r}}', coalesce((em->>r) || ' ' || r, 'nothing')))
+          then x || jsonb_build_object('p', wi, 'x', replace(coalesce(x->>'x', ''), '{{r}}', coalesce((em->>r) || ' ' || r, 'nothing')))
           else x end order by o) from jsonb_array_elements(st->'log') with ordinality a(x, o)));
     elsif op ? 'mono' then
       r := op->>'mono'; tot := 0;
