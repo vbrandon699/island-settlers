@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Island Settlers</title>
-<script>const BUILD="14";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
+<script>const BUILD="15";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>const _t=localStorage.getItem("theme");if(_t)document.documentElement.dataset.theme=_t</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -113,6 +113,8 @@ const S=56,Q=Math.sqrt(3);let G,M,T;
 const sh=a=>{for(let i=a.length;i>1;){let j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const rep=(t,n)=>Array(n).fill(t),zero=()=>({wood:0,brick:0,sheep:0,wheat:0,ore:0});
 const sum=o=>R5.reduce((a,r)=>a+o[r],0),rd=v=>Math.round(v*10)/10;
+// Online, other players' hands are hidden: their res only holds local changes since the last save, and nr is their card count.
+const ONL=()=>!TEST,hid=i=>ONL()&&SEATS[i]!=UID,nres=i=>sum(G.P[i].res)+(hid(i)?G.P[i].nr||0:0),op=o=>{if(ONL())OPS.push(o)};
 const cur=()=>G.P[G.t],nm=p=>`<span class="tag" style="background:${p.c};color:${fg(p.c)}">${p.n}</span>`;
 const fmt=o=>R5.filter(r=>o[r]).map(r=>o[r]+EM[r]).join(' ');
 // Per-player game stats for the post-game recap, kept on each player (p.s) so they survive seat reordering.
@@ -251,7 +253,7 @@ function recap(t){if(t!=null)RT=t;const w=G.win!=null?G.P[G.win]:null,turns=sv0(
  <div class="rtabs" role="tablist">${RTABS.map(([l,ic],k)=>`<button role="tab" aria-selected="${k==tab}" class="${k==tab?'on':''}" onclick="recap(${k})">${RI(ic)}${l}</button>`).join('')}</div><div class="rbd">${b}</div>`,'rc')}
 function roll(){if(G.rolling)return;snd();G.rolling=true;$('dice').classList.add('rolling');render();let n=0;const iv=setInterval(()=>{drawDice(1+Math.random()*6|0,1+Math.random()*6|0);if(++n>8){clearInterval(iv);G.rolling=false;$('dice').classList.remove('rolling');rollDone()}},90)}
 function rollDone(){thump();const a=1+Math.random()*6|0,b=1+Math.random()*6|0,s=a+b;G.dice=[a,b];G.rollN=(G.rollN||0)+1;G.fx=null;if(G.phase=='order')return orderRoll(a,b);G.stats=G.stats||{};G.stats[s]=(G.stats[s]||0)+1;inc(cur(),'rolls');inc(cur(),'rollSum',s);if(s==7)inc(cur(),'sevens');lg(`${nm(cur())} rolled <span class="ld">${String.fromCodePoint(0x267F+a)}</span><span class="ld">${String.fromCodePoint(0x267F+b)}</span>`);G.phase='main';
- if(s==7){G.disq=G.P.map((p,i)=>sum(p.res)>7?i:-1).filter(i=>i>=0);discardNext()}else{produce(s);G.fx=FX;pop(s)}render()}
+ if(s==7){G.disq=G.P.map((p,i)=>nres(i)>7?i:-1).filter(i=>i>=0);discardNext()}else{produce(s);G.fx=FX;pop(s)}render()}
 // Opening roll: every player rolls once, highest goes first. Tied players roll again among themselves.
 // G.og = groups of players in rank order (a group of 2+ is still tied), G.oq = who still has to roll this round, G.or = their rolls.
 function orderRoll(a,b){const s=a+b,me=G.t;G.or[me]=s;lg(`${nm(cur())} rolled <span class="ld">${String.fromCodePoint(0x267F+a)}</span><span class="ld">${String.fromCodePoint(0x267F+b)}</span> for turn order (${s})`);
@@ -277,29 +279,31 @@ function openDiscard(){const p=G.P[ME],need=sum(p.res)>>1;
  pick(`You rolled into a 7: discard ${need} of your ${sum(p.res)} cards`,{need,max:{...p.res},sync:'disc',ok:s=>{
   if(!G.disq||!G.disq.includes(ME))return;const p=G.P[ME];R5.forEach(r=>{p.res[r]-=s[r];G.bank[r]+=s[r]});inc(p,'disc',need);lg(nm(p)+' discarded '+need+' cards');G.disq=G.disq.filter(i=>i!=ME);discardNext()}})}
 function moveRob(i){G.rob=i;inc(cur(),'rob');G.mode=null;lg(nm(cur())+' moved the bandit');ring(G.H[i].x,G.H[i].y,'#fff');
- const vs=[...new Set(G.H[i].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&sum(G.P[b.p].res)>0).map(b=>b.p))];
- if(vs.length==1)steal(vs[0]);else if(vs.length)modal('<h3>Steal a card from</h3>'+vs.map(j=>`<button onclick="steal(${j})">${nm(G.P[j])} (${sum(G.P[j].res)} cards)</button> `).join(''))}
+ const vs=[...new Set(G.H[i].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&nres(b.p)>0).map(b=>b.p))];
+ if(vs.length==1)steal(vs[0]);else if(vs.length)modal('<h3>Steal a card from</h3>'+vs.map(j=>`<button onclick="steal(${j})">${nm(G.P[j])} (${nres(j)} cards)</button> `).join(''))}
 function steal(j){closeM();if(!myTurn())return;doSteal(j);render()}
-function doSteal(j){const v=G.P[j],a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
+function doSteal(j){const v=G.P[j];
+ if(ONL()){const k='s'+Date.now().toString(36)+(Math.random()*1e6|0);inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,k,x:`🔒 You stole {{r}} from ${nm(v)} (only you see this)`});op({steal:SEATS[j],u:SEATS[G.t],k});return}
+ const a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
  v.res[r]--;cur().res[r]++;inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`})}
 function pick(title,o){M={s:zero(),title,...o};SYNC=o.sync||null;drawP()}
 function drawP(){const t=sum(M.s);modal(`<h3>${M.title}</h3>`+R5.map(r=>`<div class="row">${EM[r]} ${r} <button onclick="padj('${r}',-1)">−</button><b>${M.s[r]}</b><button onclick="padj('${r}',1)">+</button>${M.max?`<small>of ${M.max[r]}</small>`:''}</div>`).join('')+`<button class="go" ${t==M.need?'':'disabled'} onclick="pdone()">Confirm (${t}/${M.need})</button>`)}
 function padj(r,d){const n=M.s[r]+d;if(n<0||(M.max&&n>M.max[r])||sum(M.s)+d>M.need)return;M.s[r]=n;drawP()}
 function pdone(){SYNC=null;closeM();M.ok(M.s);render()}
 function bld(k){G.mode=G.mode==k?null:k;render()}
-function buyDev(){const p=cur();pay(p,'dev');p.dev.push({t:G.deck.pop(),f:1});inc(p,'devb');lg(nm(p)+' bought a development card');chk();render()}
+function buyDev(){const p=cur();pay(p,'dev');op({buy:1});p.dev.push({t:G.deck.pop(),f:1});inc(p,'devb');lg(nm(p)+' bought a development card');chk();render()}
 const DI={knight:'⚔️',road:'🛣️',yop:'🎁',mono:'💰',vp:'⭐'};
 function devWhy(t){const p=G.P[ME];if(t=='vp')return 'Counts automatically as a victory point';if(G.win!=null)return 'Game over';if(G.t!=ME)return 'Wait for your turn';
  if(G.phase=='sbp')return 'Not during the special building phase';if(G.rolling||G.mode=='rob'||G.mode=='discard'||G.offer||G.free||(G.phase!='roll'&&G.phase!='main'))return 'Finish the current action first';
  if(G.played)return 'Only one development card per turn';if(!p.dev.find(d=>d.t==t&&!d.f))return 'Bought this turn: play it next turn';if(t!='knight'&&G.phase!='main')return 'Roll the dice first (only a Knight can be played before rolling)';return ''}
 function devClick(t){if(devWhy(t))return;playDev(t)}
-function playDev(t){const p=cur(),d=p.dev.find(x=>x.t==t&&!x.f);closeM();p.dev.splice(p.dev.indexOf(d),1);G.played=true;incK(p,'play',t);lg(`${nm(p)} played ${DN[t]}`);
+function playDev(t){const p=cur(),d=p.dev.find(x=>x.t==t&&!x.f);closeM();p.dev.splice(p.dev.indexOf(d),1);op({play:t});G.played=true;incK(p,'play',t);lg(`${nm(p)} played ${DN[t]}`);
  if(t=='knight'){p.k++;if(p.k>=3&&(G.army==null||p.k>G.P[G.army].k))G.army=G.t;G.mode='rob'}
  if(t=='road'){G.free=2;G.mode='road';if(!spots().e.length){G.free=0;G.mode=null}}
- if(t=='yop')pick('Take any 2 resources from the bank',{need:2,ok:s=>R5.forEach(r=>{const n=Math.min(s[r],G.bank[r]);inc(p,'yopN',n);p.res[r]+=n;G.bank[r]-=n})});
+ if(t=='yop')pick('Take any 2 resources from the bank',{need:2,ok:s=>{const p=cur();R5.forEach(r=>{const n=Math.min(s[r],G.bank[r]);inc(p,'yopN',n);p.res[r]+=n;G.bank[r]-=n})}});
  if(t=='mono')modal('<h3>Monopoly: choose a resource</h3>'+R5.map(r=>`<button onclick="mono('${r}')">${EM[r]} ${r}</button> `).join(''));
  chk();render()}
-function mono(r){closeM();let n=0;G.P.forEach(q=>{if(q!=cur()){inc(q,'monoLost',q.res[r]);n+=q.res[r];cur().res[r]+=q.res[r];q.res[r]=0}});inc(cur(),'monoN',n);lg(`${nm(cur())} took ${n}${EM[r]}`);render()}
+function mono(r){closeM();if(ONL()){op({mono:r});lg(`${nm(cur())} took {{mono}}${EM[r]}`);render();return}let n=0;G.P.forEach(q=>{if(q!=cur()){inc(q,'monoLost',q.res[r]);n+=q.res[r];cur().res[r]+=q.res[r];q.res[r]=0}});inc(cur(),'monoN',n);lg(`${nm(cur())} took ${n}${EM[r]}`);render()}
 const ratio=(p,r)=>{let x=4;for(const i in G.V){const v=G.V[i];if(v.b&&v.b.p==G.P.indexOf(p)&&v.port)x=Math.min(x,v.port=='any'?3:v.port==r?2:4)}return x};
 function trade(){T={g:zero(),r:zero()};drawT()}
 function drawT(){const p=cur(),rows=k=>R5.map(r=>`<div class="row">${EM[r]} <button onclick="tadj('${k}','${r}',-1)">−</button><b>${T[k][r]}</b><button onclick="tadj('${k}','${r}',1)">+</button></div>`).join('');
@@ -308,7 +312,7 @@ function drawT(){const p=cur(),rows=k=>R5.map(r=>`<div class="row">${EM[r]} <but
  const can=sum(T.g)&&get&&R5.every(r=>p.res[r]>=T.g[r]);
  modal(`<h3>Trade</h3><div class="cols"><div><h4>You give</h4>${rows('g')}</div><div><h4>You get</h4>${rows('r')}</div></div>
  <button class="go" ${bankOK&&can?'':'disabled'} onclick="bankT()">Bank${gr?` (${rt}:1)`:''}</button>`+
- `<button ${can?'':'disabled'} onclick="offerAll()">Offer to all</button> `+G.P.map((q,j)=>j==G.t?'':`<button ${can&&R5.every(r=>q.res[r]>=T.r[r])?'':'disabled'} onclick="offer(${j})">Offer to ${nm(q)}</button> `).join('')+' <button onclick="closeM()">Cancel</button>')}
+ `<button ${can?'':'disabled'} onclick="offerAll()">Offer to all</button> `+G.P.map((q,j)=>j==G.t?'':`<button ${can&&(ONL()?nres(j)>=sum(T.r):R5.every(r=>q.res[r]>=T.r[r]))?'':'disabled'} onclick="offer(${j})">Offer to ${nm(q)}</button> `).join('')+' <button onclick="closeM()">Cancel</button>')}
 function tadj(k,r,d){T[k][r]=Math.max(0,T[k][r]+d);drawT()}
 function swap(q){const p=cur();R5.forEach(r=>{p.res[r]+=T.r[r]-T.g[r];if(q)q.res[r]+=T.g[r]-T.r[r]})}
 function bankT(){swap();inc(cur(),'bankT');inc(cur(),'bankGive',sum(T.g));inc(cur(),'bankGet',sum(T.r));R5.forEach(r=>G.bank[r]+=T.g[r]-T.r[r]);lg(`${nm(cur())} traded ${fmt(T.g)} for ${fmt(T.r)} with the bank`);closeM();render()}
@@ -322,15 +326,15 @@ function drawWait(){const o=G.offer;modal(`<h3>Waiting for an answer…</h3><p>Y
 function cancelOffer(){if(!G.offer)return;G.offer=null;lg(nm(cur())+' withdrew a trade offer');SYNC=null;closeM();render()}
 function decl(){const o=G.offer;if(!o||!o.to.includes(ME))return;o.dec.push(ME);lg(nm(G.P[ME])+' declined the trade');if(o.to.every(i=>o.dec.includes(i))){lg(nm(cur())+'’s offer was declined by everyone');G.offer=null}SYNC=null;closeM();render()}
 function acc(){const o=G.offer,j=ME;if(!o||!o.to.includes(j)||o.dec.includes(j))return;
- if(!R5.every(r=>G.P[j].res[r]>=o.r[r]&&cur().res[r]>=o.g[r])){toast('Not enough resources for this trade');return}
+ if(!R5.every(r=>G.P[j].res[r]>=o.r[r]&&(ONL()||cur().res[r]>=o.g[r]))){toast('Not enough resources for this trade');return}
  R5.forEach(r=>{cur().res[r]+=o.r[r]-o.g[r];G.P[j].res[r]+=o.g[r]-o.r[r]});{const a=cur(),b=G.P[j];inc(a,'pT');inc(b,'pT');inc(a,'pGive',sum(o.g));inc(a,'pGet',sum(o.r));inc(b,'pGive',sum(o.r));inc(b,'pGet',sum(o.g));incK(a,'with',b.n);incK(b,'with',a.n)}lg(`${nm(cur())} traded ${fmt(o.g)} for ${fmt(o.r)} with ${nm(G.P[j])}`);G.offer=null;SYNC=null;closeM();render()}
 // 5-6 players: after each turn, every other player in order gets a Special Building Phase (build or buy dev cards only).
-const canBuild=i=>{const p=G.P[i],c=p.cnt;return afford(p,'road')&&c.road<15||afford(p,'settle')&&c.settle<5||afford(p,'city')&&c.settle>0&&c.city<4||afford(p,'dev')&&G.deck.length>0};
+const canBuild=i=>{const p=G.P[i],c=p.cnt;if(hid(i))return G.cb?!!G.cb[i]:true;return afford(p,'road')&&c.road<15||afford(p,'settle')&&c.settle<5||afford(p,'city')&&c.settle>0&&c.city<4||afford(p,'dev')&&G.deck.length>0};
 function nextSbp(){while(G.sbq.length){const i=G.sbq.shift();if(canBuild(i)){G.t=i;G.phase='sbp';lg(nm(cur())+' may build (special building phase)');return}}
  G.t=G.nx;G.nx=null;G.phase='roll';lg('— '+cur().n.toUpperCase()+"'S TURN —");chk()}
 function endTurn(){if(!myTurn())return;delete G.tx;G.offer=null;G.mode=null;G.free=0;
- if(G.phase=='sbp'){cur().dev.forEach(d=>d.f=0);lg(nm(cur())+' finished building');nextSbp();render();return}
- cur().dev.forEach(d=>d.f=0);G.played=false;lg(nm(cur())+' ended their turn');const n=G.P.length,nx=(G.t+1)%n;
+ if(G.phase=='sbp'){cur().dev.forEach(d=>d.f=0);op({clr:1,u:SEATS[G.t]});lg(nm(cur())+' finished building');nextSbp();render();return}
+ cur().dev.forEach(d=>d.f=0);op({clr:1,u:SEATS[G.t]});G.played=false;lg(nm(cur())+' ended their turn');const n=G.P.length,nx=(G.t+1)%n;
  if(G.big){G.nx=nx;G.sbq=[...Array(n-1)].map((_,k)=>(G.t+1+k)%n);nextSbp()}else{G.t=nx;G.phase='roll';lg('— '+cur().n.toUpperCase()+"'S TURN —");chk()}
  render()}
 
@@ -455,9 +459,9 @@ function render(){if(FORCE)return;vbox();if(!G.rolling)drawDice(G.dice?G.dice[0]
 $('sv').onclick=e=>{const t=e.target.closest('[data-a]');if(t&&myTurn())click(t.dataset.a,t.dataset.i)};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IC1='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="1.5" width="10" height="13" rx="2"/><path d="M6 5h4M6 8h4"/></svg>',IC2='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2z"/><path d="M6 6h4M6 9h4"/></svg>';
-function rpl(){$('pl').innerHTML=G.P.map((q,i)=>`<div class="pr ${i==G.t?'on':''}" style="--c:${q.c}"><span class="av" style="color:${fg(q.c)}">${q.n[0].toUpperCase()}</span><span class="pm"><b>${PRES?`<span class="od ${PRES.has(G.seats[i])?'':'off'}" title="${PRES.has(G.seats[i])?'Online':'Offline'}"></span>`:''}${q.n}</b><small>${PRES&&!PRES.has(G.seats[i])?'offline · ':''}${q.afk>=2?'away · ':''}${G.phase=='order'&&G.or&&G.or[i]!=null?'🎲'+G.or[i]+' · ':''}${i==G.t?(G.phase=='sbp'?'building · ':G.phase=='order'?'rolling · ':'playing · '):''}${i==ME?'you · ':''}⚔️${q.k}${G.army==i?'★':''} 🛣️${G.rl[i]}${G.long==i?'★':''}</small></span><span class="st"><span title="Resource cards">${IC1}${sum(q.res)}</span><span title="Development cards">${IC2}${q.dev.length}</span></span><svg class="hx" viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2a3144" stroke="${q.c}" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${vp(q,i,i==ME)}</text></svg></div>`).join('')}
+function rpl(){$('pl').innerHTML=G.P.map((q,i)=>`<div class="pr ${i==G.t?'on':''}" style="--c:${q.c}"><span class="av" style="color:${fg(q.c)}">${q.n[0].toUpperCase()}</span><span class="pm"><b>${PRES?`<span class="od ${PRES.has(G.seats[i])?'':'off'}" title="${PRES.has(G.seats[i])?'Online':'Offline'}"></span>`:''}${q.n}</b><small>${PRES&&!PRES.has(G.seats[i])?'offline · ':''}${q.afk>=2?'away · ':''}${G.phase=='order'&&G.or&&G.or[i]!=null?'🎲'+G.or[i]+' · ':''}${i==G.t?(G.phase=='sbp'?'building · ':G.phase=='order'?'rolling · ':'playing · '):''}${i==ME?'you · ':''}⚔️${q.k}${G.army==i?'★':''} 🛣️${G.rl[i]}${G.long==i?'★':''}</small></span><span class="st"><span title="Resource cards">${IC1}${nres(i)}</span><span title="Development cards">${IC2}${q.dev.length}</span></span><svg class="hx" viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2a3144" stroke="${q.c}" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${vp(q,i,i==ME)}</text></svg></div>`).join('')}
 function rlog(){const f=$('lf').value,K={roll:/rolled/,res:/receives|stole|took|discarded/,bld:/built|bought|played/};
- const a=G.log.slice().reverse().map(x=>typeof x=='string'?x:x.p==ME?x.x:null).filter(x=>x&&(f=='all'||x[0]=='—'||K[f].test(x)));
+ const a=G.log.slice().reverse().map(x=>typeof x=='string'?x:x.p==ME?x.x:null).map(x=>x&&x.replace(/\{\{\w+\}\}/g,'…')).filter(x=>x&&(f=='all'||x[0]=='—'||K[f].test(x)));
  $('evc').textContent=(G.evn||0)+' events';$('lg').innerHTML=a.map(x=>x[0]=='—'?`<div class="sep">${x}</div>`:`<div>${x}</div>`).join('');$('lg').scrollTop=1e5}
 function rch(){const c=CHAT||[];$('ch').innerHTML=c.length?c.map(m=>{const me=m.uid==UID,si=SEATS.indexOf(m.uid),col=si>=0?COL[si]:'inherit';return `<div class="m ${me?'me':''}"><small><b style="color:${col=='#f2f2f2'?'inherit':col}">${esc(m.name)}</b> ${new Date(m.t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small><span>${esc(m.x)}</span></div>`}).join(''):'<small class="em">No messages yet. Say hello!</small>';$('ch').scrollTop=1e5}
 async function send(){const v=$('ci').value.trim();if(!v)return;$('ci').value='';if(TEST){CHAT.push({uid:UID,name:G.P[ME].n,t:new Date().toISOString(),x:v});rch();return}const{error}=await sb.rpc('add_chat',{p_id:GID,p_text:v});if(error){toast(error.message);$('ci').value=v}}
@@ -468,7 +472,7 @@ const QS=new URLSearchParams(location.search),CODE=(QS.get('code')||'').toUpperC
 // Test mode (game.html?test=4, add &exp=1 for the expansion): one device plays every seat, nothing is sent online.
 const TEST=QS.has('test'),TN=Math.min(6,Math.max(3,+QS.get('test')||4)),TX=QS.get('exp')=='1'||TN>4,TKEY='is-test-'+TN+(TX?'x':'');let AUTO=true;
 let ACTED=false,FORCE=false,QUIET=0,PRES=null,LIVE=false,TRIED='',WARNED='';
-let ME=-1,UID=null,GID=null,VER=0,SEATS=[],CHAT=[],ROW=null,STATUS=null,REMOTE=false,SYNC=null,LASTJSON='',PENDING=null,PUSHING=false,LATEST=null;
+let ME=-1,UID=null,GID=null,VER=0,SEATS=[],CHAT=[],ROW=null,STATUS=null,REMOTE=false,SYNC=null,LASTJSON='',PENDING=null,PUSHING=false,LATEST=null,OPS=[],BASE={};
 const netErr=e=>!navigator.onLine||/fetch|network|timeout|load failed/i.test(e&&e.message||'');
 function net(down){const b=$('net');if(!b)return;b.textContent='Connection lost. Reconnecting… Your seat is kept.';b.style.display=down?'block':'none'}
 function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3500)}
@@ -476,22 +480,34 @@ const ser=()=>JSON.stringify(G,(k,v)=>k=='rolling'?undefined:v);
 const joinUrl=()=>new URL('index.html?join='+CODE,location.href).href;
 
 // Save the shared game after every local move. If someone else saved first, reload their version.
-function queuePush(){if(TEST)return testSaved();if(!G||STATUS!='playing'||!GID)return;const j=ser();if(j==LASTJSON)return;LASTJSON=j;PENDING=j;if(!PUSHING)flush()}
-async function flush(){PUSHING=true;
- while(PENDING){const body=PENDING;PENDING=null;
-  const{data,error}=await sb.rpc('save_state',{p_id:GID,p_version:VER,p_state:JSON.parse(body),p_finished:JSON.parse(body).win!=null});
-  if(error&&netErr(error)){if(!PENDING)PENDING=body;LASTJSON='';net(true);await new Promise(r=>setTimeout(r,3000));continue}
+// Hands are private: the server keeps everyone's cards. We send the shared state, how each hand changed
+// since the last save (BASE), and moves only the server can finish (OPS: buying, playing a card, stealing, monopoly).
+const hands=()=>{const o={};(G.seats||[]).forEach((u,i)=>o[u]={...G.P[i].res});return o};
+function queuePush(){if(TEST)return testSaved();if(!G||STATUS!='playing'||!GID)return;const j=ser();if(j==LASTJSON&&!OPS.length)return;LASTJSON=j;
+ const now=hands(),d={};for(const u in now){const b=BASE[u]||zero(),x={};let any=0;R5.forEach(r=>{const v=now[u][r]-b[r];if(v){x[r]=v;any=1}});if(any)d[u]=x}BASE=now;
+ if(PENDING){for(const u in d){const t=PENDING.d[u]=PENDING.d[u]||{};for(const r in d[u])t[r]=(t[r]||0)+d[u][r]}PENDING.j=j;PENDING.o.push(...OPS)}else PENDING={j,d,o:[...OPS]};OPS=[];
+ if(!PUSHING)flush()}
+async function flush(){PUSHING=true;let view=null;
+ while(PENDING){const{j,d,o}=PENDING;PENDING=null;
+  const{data,error}=await sb.rpc('save_state',{p_id:GID,p_version:VER,p_state:JSON.parse(j),p_delta:d,p_ops:o});
+  if(error&&netErr(error)){if(!PENDING)PENDING={j,d,o};else{for(const u in d){const t=PENDING.d[u]=PENDING.d[u]||{};for(const r in d[u])t[r]=(t[r]||0)+d[u][r]}PENDING.o.unshift(...o)}LASTJSON='';net(true);await new Promise(r=>setTimeout(r,3000));continue}
   if(error||data==null){PENDING=null;PUSHING=false;if(Date.now()-QUIET>8000)toast(error?'Could not save: '+error.message:'Someone else moved at the same time. Showing the latest board, please try again.');await reload(true);return}
-  VER=data;net(false)}
- PUSHING=false;if(LATEST&&LATEST.version>VER){const r=LATEST;LATEST=null;onRow(r)}}
+  VER=data.version;view=data;net(false)}
+ PUSHING=false;
+ if(LATEST&&LATEST.version>VER){LATEST=null;return reload()}LATEST=null;
+ // our own view: fills in cards only the server knows (a drawn development card, a stolen card, monopoly)
+ if(view&&view.version==VER){ROW=view;STATUS=view.status;applyState(view)}}
 
 function onRow(row){ROW=row;CHAT=row.chat||[];sfxChat(CHAT);rch();
  if(PUSHING){LATEST=row;return}
  if(row.status=='lobby'){STATUS='lobby';VER=row.version;SEATS=row.players.map(p=>p.uid);lobby();return}
  if(row.state&&(row.version>VER||STATUS!=row.status)){STATUS=row.status;applyState(row)}}
+// Live updates carry only the shared state, so fetch our own view of the game when it changes.
+function onLive(row){if(!row||row.version<=VER&&row.status==STATUS){CHAT=row&&row.chat||CHAT;sfxChat(CHAT);rch();return}
+ if(PUSHING){LATEST=row;return}reload()}
 
 function applyState(row){const prev=G,mineBefore=prev&&prev.t==ME;
- G=row.state;VER=row.version;LASTJSON=ser();SEATS=G.seats;ME=SEATS.indexOf(UID);
+ G=row.state;VER=row.version;LASTJSON=ser();SEATS=G.seats;ME=SEATS.indexOf(UID);BASE=hands();OPS=[];
  if(SYNC=='lobby'){SYNC=null;closeM()}
  $('room').textContent='· room '+CODE;
  const rolled=prev&&G.rollN!=prev.rollN&&G.dice;
@@ -524,7 +540,7 @@ async function startGame(){const ps=sh([...ROW.players]);newGame(ps.map(p=>esc(p
  if(error){toast(error.message);return reload()}onRow(data)}
 async function leave(){await sb.rpc('leave_game',{p_id:GID});location.href='index.html'}
 
-async function reload(force){const{data,error}=await sb.from('games').select('*').eq('code',CODE).maybeSingle();
+async function reload(force){const{data,error}=await sb.rpc('game_view',{p_code:CODE});
  if(error){if(netErr(error))net(true);else toast(error.message);return}
  if(LIVE)net(false);
  if(!data){location.href='index.html?join='+CODE;return}
@@ -543,7 +559,7 @@ async function boot(){
  const ch=sb.channel('game-'+GID,{config:{presence:{key:UID}}});let was=false;
  ch.on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+GID},p=>{
   if(p.eventType=='DELETE'){modal('<h3>This room was closed</h3><a href="index.html"><button class="go">Back to dashboard</button></a>');return}
-  onRow(p.new)});
+  onLive(p.new)});
  if(ch.presenceState)ch.on('presence',{event:'sync'},()=>{PRES=new Set(Object.keys(ch.presenceState()));if(G&&STATUS!='lobby')rpl()});
  ch.subscribe(st=>{if(st=='SUBSCRIBED'){LIVE=true;net(false);if(ch.track)ch.track({at:Date.now()});if(was&&!PUSHING)reload();was=true}
   else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){LIVE=false;net(true)}});
@@ -582,7 +598,9 @@ function tick(viewOnly){const el=$('tm');if(!el)return;
  if(left+delay>0)return;const tag=G.tk+'|'+G.dl;if(TRIED==tag)return;TRIED=tag;setTimeout(()=>{if(TRIED==tag)TRIED=''},15000);
  timeOut()}
 const anyOf=a=>a[Math.random()*a.length|0];
-function autoDiscard(i){const p=G.P[i],need=sum(p.res)>>1;
+// Online the other players' cards are hidden, so the server picks the cards for a timed-out discard.
+function autoDiscard(i){const p=G.P[i],need=nres(i)>>1;
+ if(hid(i))op({disc:SEATS[i],n:need});else
  for(let k=0;k<need;k++){const r=anyOf(R5.flatMap(r=>rep(r,p.res[r])));p.res[r]--;G.bank[r]++}
  inc(p,'disc',need);p.afk=(p.afk||0)+1;lg(`⏰ ${nm(p)} ran out of time and discarded ${need} cards at random`)}
 // One step of an idle player's turn. Returns false when there is nothing it can do.
@@ -591,7 +609,7 @@ function autoStep(){const m=G.mode;
  if(G.phase=='order'){rollDone();return true}
  if(G.phase=='setup'){const sp=spots(),a=m=='settle'?'v':'e',l=a=='v'?sp.v:sp.e;if(!l.length)return false;click(a,anyOf(l));return true}
  if(m=='rob'){const h=anyOf(spots().h);G.rob=h;inc(cur(),'rob');G.mode=null;lg(nm(cur())+' moved the bandit');
-  const vs=[...new Set(G.H[h].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&sum(G.P[b.p].res)>0).map(b=>b.p))];if(vs.length)doSteal(anyOf(vs));return true}
+  const vs=[...new Set(G.H[h].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&nres(b.p)>0).map(b=>b.p))];if(vs.length)doSteal(anyOf(vs));return true}
  if(G.free||m){G.free=0;G.mode=null;return true}
  if(G.phase=='roll'){rollDone();return true}
  if(G.phase=='main'||G.phase=='sbp'){endTurn();return true}

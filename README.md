@@ -58,12 +58,20 @@ from the guest keeps it. Test games on one device are not recorded.
 
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.
-- A determined player could read other hands with browser developer tools. That's fine among friends.
+- Hands are private. Everyone's cards, development cards, the card deck and "You stole…" lines are kept in a
+  `game_secrets` table that no player can read. The shared game only shows card counts, and each player's page asks the
+  database for its own view, so other hands can't be seen even with browser developer tools. The server also shuffles
+  the development deck itself, draws the cards, and decides what a steal or Monopoly takes.
+- If you set up the database before private hands were added, run all of `schema.sql` again (it is safe to re-run;
+  games in progress are moved over).
 - Free Supabase projects pause after about a week with no activity. Open the Supabase dashboard to wake one up.
 
 ## Testing locally without Supabase
-Copy the site to a temp folder, swap the Supabase script tag for `dev/mock-supabase.js`, set any fake URL in `config.js`,
-serve it (for example `npx http-server`), and open `index.html?as=u1`, `?as=u2`, `?as=u3` in tabs of one browser.
+`dev/` runs the real `schema.sql` in a local Postgres:
+1. Create a database, then load `dev/pg-stub.sql` (a few Supabase pieces) and `schema.sql` into it.
+2. `npm i pg`, then `node dev/pg-shim.mjs` (set `PGURL` if your database isn't `postgres://postgres@localhost:5433/t1`).
+3. Copy the site to a temp folder, swap the Supabase script tag for `dev/mock-supabase.js`, serve it on port 8123,
+   and open `index.html?as=u1`, `?as=u2`, `?as=u3` in tabs of one browser. `node dev/t.mjs` plays a whole game automatically; `node dev/t-timer.mjs` lets every turn time out.
 
 ## Test mode (one device)
 On the dashboard, **Test game (one device)** starts a game where you control every seat from one screen.
