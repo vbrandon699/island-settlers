@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Island Settlers</title>
-<script>const BUILD="12";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
+<script>const BUILD="13";fetch("version.json",{cache:"no-store"}).then(r=>r.json()).then(j=>{const u=new URL(location.href);if(j.v!=BUILD&&u.searchParams.get("_v")!=j.v){u.searchParams.set("_v",j.v);location.replace(u)}}).catch(()=>{})</script>
 <script>const _t=localStorage.getItem("theme");if(_t)document.documentElement.dataset.theme=_t</script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="config.js"></script>
@@ -69,6 +69,9 @@ h3,h4{margin:0 0 8px}input{font:inherit;padding:6px;margin:3px 0;width:100%}
 @keyframes tumble3{0%{transform:rotate3d(1,1,0,0) translateY(0)}25%{transform:rotate3d(1,1,0,120deg) translateY(-14px)}50%{transform:rotate3d(1,1,0,240deg) translateY(0)}75%{transform:rotate3d(1,1,0,300deg) translateY(-8px)}100%{transform:rotate3d(1,1,0,360deg) translateY(0)}}
 .rolling{perspective:300px}.rolling .die{animation:tumble3 .5s linear infinite}.rolling .d2{animation-direction:reverse;animation-delay:-.2s}
 @media(prefers-reduced-motion:reduce){.rolling .die{animation:none}}
+#tm{position:absolute;top:46px;left:50%;transform:translateX(-50%);background:#000b;color:#fff;border-radius:20px;padding:4px 12px;font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;display:none;pointer-events:none}#tm.low{background:#c62828;animation:tmp 1s ease-in-out infinite}@keyframes tmp{50%{opacity:.75}}
+#net{position:fixed;top:0;left:50%;transform:translateX(-50%);background:#c62828;color:#fff;padding:5px 14px;border-radius:0 0 10px 10px;font-size:13px;z-index:30;display:none}
+.od{display:inline-block;width:8px;height:8px;border-radius:50%;background:#43a047;margin-right:4px;vertical-align:1px}.od.off{background:#888}
 #toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#10202f;color:#fff;padding:10px 16px;border-radius:10px;opacity:0;transition:.25s;z-index:20;pointer-events:none}#toast.show{opacity:1}
 .lnk{color:#9cc8ff}#B .me{margin-left:auto;opacity:.8}
 @media(max-width:820px){#app{display:flex;flex-direction:column;height:auto}#M{height:62vh}#L{position:static;width:auto;padding:8px;flex-direction:row;flex-wrap:wrap;pointer-events:auto;background:var(--pn)}#L button{background:var(--bd)}#B{min-height:64px}}
@@ -94,7 +97,7 @@ h3,h4{margin:0 0 8px}input{font:inherit;padding:6px;margin:3px 0;width:100%}
 .rst{display:flex;gap:2px;height:14px}.rst i{height:100%}.rst i:first-child{border-radius:4px 0 0 4px}.rst i:last-child{border-radius:0 4px 4px 0}.rst i:only-child{border-radius:4px}
 @media(max-width:600px){.rtl{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.rbd{padding:14px;gap:14px}.rcard{padding:14px}.rhd{padding:14px}.rhd h3{font-size:18px}.rsr{grid-template-columns:90px 1fr 32px}.rdb{display:none}}
 </style></head><body>
-<div id="app"><div id="L"></div><div id="M"><svg id="sv" viewBox="-310 -310 620 620"></svg><svg id="fx" viewBox="-310 -310 620 620"><g id="rb"></g><g id="fl"></g></svg><div id="bl"><div id="bk" class="cl"></div><div id="ds"></div></div><div id="bn"></div><div id="dice" role="button" tabindex="0" aria-label="Roll dice" onclick="rollClick()" onkeydown="if(event.key=='Enter'||event.key==' ')rollClick()"><div class="die d1"></div><div class="die d2"></div><div id="dt"></div><button id="mu" aria-label="Toggle sound" onclick="event.stopPropagation();MUTE=!MUTE;this.textContent=MUTE?'🔇':'🔊'">🔊</button></div></div><div id="R"><section class="pn"><h4>Players <small id="room" style="opacity:.6;font-weight:400"></small></h4><div id="pl"></div></section><section class="pn lgp" id="lgp"><div class="hd"><h4>Event Log</h4><span><select id="lf" aria-label="Filter events" onchange="rlog()"><option value="all">All</option><option value="roll">Rolls</option><option value="res">Resources</option><option value="bld">Building</option></select> <button aria-label="Expand log" onclick="$('R').classList.toggle('big')">+</button></span></div><div id="evc"></div><div id="lg"></div></section><section class="pn lgp"><h4>Chat</h4><div id="ch"></div><div class="ci"><input id="ci" placeholder="Type your message…" maxlength="200" onkeydown="if(event.key=='Enter')send()"><button aria-label="Send" onclick="send()">➤</button></div></section></div><div id="B"></div></div>
+<div id="net" role="status"></div><div id="app"><div id="L"></div><div id="M"><svg id="sv" viewBox="-310 -310 620 620"></svg><svg id="fx" viewBox="-310 -310 620 620"><g id="rb"></g><g id="fl"></g></svg><div id="bl"><div id="bk" class="cl"></div><div id="ds"></div></div><div id="bn"></div><div id="tm" aria-live="polite"></div><div id="dice" role="button" tabindex="0" aria-label="Roll dice" onclick="rollClick()" onkeydown="if(event.key=='Enter'||event.key==' ')rollClick()"><div class="die d1"></div><div class="die d2"></div><div id="dt"></div><button id="mu" aria-label="Toggle sound" onclick="event.stopPropagation();MUTE=!MUTE;this.textContent=MUTE?'🔇':'🔊'">🔊</button></div></div><div id="R"><section class="pn"><h4>Players <small id="room" style="opacity:.6;font-weight:400"></small></h4><div id="pl"></div></section><section class="pn lgp" id="lgp"><div class="hd"><h4>Event Log</h4><span><select id="lf" aria-label="Filter events" onchange="rlog()"><option value="all">All</option><option value="roll">Rolls</option><option value="res">Resources</option><option value="bld">Building</option></select> <button aria-label="Expand log" onclick="$('R').classList.toggle('big')">+</button></span></div><div id="evc"></div><div id="lg"></div></section><section class="pn lgp"><h4>Chat</h4><div id="ch"></div><div class="ci"><input id="ci" placeholder="Type your message…" maxlength="200" onkeydown="if(event.key=='Enter')send()"><button aria-label="Send" onclick="send()">➤</button></div></section></div><div id="B"></div></div>
 <div id="mo"><div id="mc"></div></div>
 <script>
 const $=id=>document.getElementById(id),R5=['wood','brick','sheep','wheat','ore'];
@@ -278,8 +281,9 @@ function openDiscard(){const p=G.P[ME],need=sum(p.res)>>1;
 function moveRob(i){G.rob=i;inc(cur(),'rob');G.mode=null;lg(nm(cur())+' moved the bandit');ring(G.H[i].x,G.H[i].y,'#fff');
  const vs=[...new Set(G.H[i].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&sum(G.P[b.p].res)>0).map(b=>b.p))];
  if(vs.length==1)steal(vs[0]);else if(vs.length)modal('<h3>Steal a card from</h3>'+vs.map(j=>`<button onclick="steal(${j})">${nm(G.P[j])} (${sum(G.P[j].res)} cards)</button> `).join(''))}
-function steal(j){closeM();if(!myTurn())return;const v=G.P[j],a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
- v.res[r]--;cur().res[r]++;inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`});render()}
+function steal(j){closeM();if(!myTurn())return;doSteal(j);render()}
+function doSteal(j){const v=G.P[j],a=R5.flatMap(r=>rep(r,v.res[r])),r=a[Math.random()*a.length|0];
+ v.res[r]--;cur().res[r]++;inc(cur(),'stole');inc(v,'robbed');lg(`${nm(cur())} stole a card from ${nm(v)}`);G.log.unshift({p:G.t,x:`🔒 You stole ${EM[r]} ${r} from ${nm(v)} (only you see this)`})}
 function pick(title,o){M={s:zero(),title,...o};SYNC=o.sync||null;drawP()}
 function drawP(){const t=sum(M.s);modal(`<h3>${M.title}</h3>`+R5.map(r=>`<div class="row">${EM[r]} ${r} <button onclick="padj('${r}',-1)">−</button><b>${M.s[r]}</b><button onclick="padj('${r}',1)">+</button>${M.max?`<small>of ${M.max[r]}</small>`:''}</div>`).join('')+`<button class="go" ${t==M.need?'':'disabled'} onclick="pdone()">Confirm (${t}/${M.need})</button>`)}
 function padj(r,d){const n=M.s[r]+d;if(n<0||(M.max&&n>M.max[r])||sum(M.s)+d>M.need)return;M.s[r]=n;drawP()}
@@ -326,7 +330,7 @@ function acc(){const o=G.offer,j=ME;if(!o||!o.to.includes(j)||o.dec.includes(j))
 const canBuild=i=>{const p=G.P[i],c=p.cnt;return afford(p,'road')&&c.road<15||afford(p,'settle')&&c.settle<5||afford(p,'city')&&c.settle>0&&c.city<4||afford(p,'dev')&&G.deck.length>0};
 function nextSbp(){while(G.sbq.length){const i=G.sbq.shift();if(canBuild(i)){G.t=i;G.phase='sbp';lg(nm(cur())+' may build (special building phase)');return}}
  G.t=G.nx;G.nx=null;G.phase='roll';lg('— '+cur().n.toUpperCase()+"'S TURN —");chk()}
-function endTurn(){if(!myTurn())return;G.offer=null;G.mode=null;G.free=0;
+function endTurn(){if(!myTurn())return;delete G.tx;G.offer=null;G.mode=null;G.free=0;
  if(G.phase=='sbp'){cur().dev.forEach(d=>d.f=0);lg(nm(cur())+' finished building');nextSbp();render();return}
  cur().dev.forEach(d=>d.f=0);G.played=false;lg(nm(cur())+' ended their turn');const n=G.P.length,nx=(G.t+1)%n;
  if(G.big){G.nx=nx;G.sbq=[...Array(n-1)].map((_,k)=>(G.t+1+k)%n);nextSbp()}else{G.t=nx;G.phase='roll';lg('— '+cur().n.toUpperCase()+"'S TURN —");chk()}
@@ -428,7 +432,7 @@ const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const face=v=>[...Array(9)].map((_,i)=>`<b class="${(PIPS[v]||[]).includes(i)?'on':''}"></b>`).join('');
 function drawDice(a,b){document.querySelector('.d1').innerHTML=face(a);document.querySelector('.d2').innerHTML=face(b);$('dt').textContent=a&&b&&!G.rolling?a+b:''}
 function vbox(){const vb=G.big?'-395 -385 790 770':'-310 -310 620 620';if($('sv').getAttribute('viewBox')!=vb){$('sv').setAttribute('viewBox',vb);$('fx').setAttribute('viewBox',vb)}}
-function render(){vbox();if(!G.rolling)drawDice(G.dice?G.dice[0]:0,G.dice?G.dice[1]:0);const p=cur(),me=G.P[ME],mine=G.t==ME,setup=G.phase=='setup',sbp=G.phase=='sbp',main=mine&&(G.phase=='main'||sbp)&&G.mode!='rob'&&G.mode!='discard'&&!G.offer&&!G.free&&G.win==null;
+function render(){if(FORCE)return;vbox();if(!G.rolling)drawDice(G.dice?G.dice[0]:0,G.dice?G.dice[1]:0);const p=cur(),me=G.P[ME],mine=G.t==ME,setup=G.phase=='setup',sbp=G.phase=='sbp',main=mine&&(G.phase=='main'||sbp)&&G.mode!='rob'&&G.mode!='discard'&&!G.offer&&!G.free&&G.win==null;
  const bt=(l,f,on,s)=>`<button ${on?'':'disabled'} onclick="${f}">${l}<small>${s||''}</small></button>`,cn=p.cnt;
  $('L').innerHTML=bt('Road',"bld('road')",main&&afford(p,'road')&&cn.road<15||G.mode=='road'&&!setup&&!G.free,'🌲🧱')+
   bt('Settlement',"bld('settle')",main&&afford(p,'settle')&&cn.settle<5||G.mode=='settle'&&!setup,'🌲🧱🐑🌾')+
@@ -448,11 +452,11 @@ function render(){vbox();if(!G.rolling)drawDice(G.dice?G.dice[0]:0,G.dice?G.dice
  $('B').innerHTML=R5.map(r=>`<span class="chip" style="border-color:${TC[r]}">${EM[r]} <b>${me.res[r]}</b></span>`).join('')+['knight','road','yop','mono','vp'].map(t=>{const n=me.dev.filter(d=>d.t==t).length;if(!n)return '';const w=devWhy(t);return `<button class="chip dc ${w?'off':''}" style="border-color:#aaa" title="${w||'Click to play '+DN[t]}" onclick="devClick('${t}')">${DI[t]} ${DN[t]}${n>1?' ×'+n:''}${w?'':' <small>▶ play</small>'}</button>`}).join('')+`<small class="me">You are ${nm(me)} · <a class="lnk" href="index.html">Dashboard</a></small>`;
  syncModals();
  if(G.win!=null&&SYNC!='win'){SYNC='win';RT=0;recap()}
- if(!REMOTE)queuePush()}
+ if(!REMOTE){arm();queuePush()}tick(1)}
 $('sv').onclick=e=>{const t=e.target.closest('[data-a]');if(t&&myTurn())click(t.dataset.a,t.dataset.i)};
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const IC1='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="1.5" width="10" height="13" rx="2"/><path d="M6 5h4M6 8h4"/></svg>',IC2='<svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 2h8a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2z"/><path d="M6 6h4M6 9h4"/></svg>';
-function rpl(){$('pl').innerHTML=G.P.map((q,i)=>`<div class="pr ${i==G.t?'on':''}" style="--c:${q.c}"><span class="av" style="color:${fg(q.c)}">${q.n[0].toUpperCase()}</span><span class="pm"><b>${q.n}</b><small>${G.phase=='order'&&G.or&&G.or[i]!=null?'🎲'+G.or[i]+' · ':''}${i==G.t?(G.phase=='sbp'?'building · ':G.phase=='order'?'rolling · ':'playing · '):''}${i==ME?'you · ':''}⚔️${q.k}${G.army==i?'★':''} 🛣️${G.rl[i]}${G.long==i?'★':''}</small></span><span class="st"><span title="Resource cards">${IC1}${sum(q.res)}</span><span title="Development cards">${IC2}${q.dev.length}</span></span><svg class="hx" viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2a3144" stroke="${q.c}" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${vp(q,i,i==ME)}</text></svg></div>`).join('')}
+function rpl(){$('pl').innerHTML=G.P.map((q,i)=>`<div class="pr ${i==G.t?'on':''}" style="--c:${q.c}"><span class="av" style="color:${fg(q.c)}">${q.n[0].toUpperCase()}</span><span class="pm"><b>${PRES?`<span class="od ${PRES.has(G.seats[i])?'':'off'}" title="${PRES.has(G.seats[i])?'Online':'Offline'}"></span>`:''}${q.n}</b><small>${PRES&&!PRES.has(G.seats[i])?'offline · ':''}${q.afk>=2?'away · ':''}${G.phase=='order'&&G.or&&G.or[i]!=null?'🎲'+G.or[i]+' · ':''}${i==G.t?(G.phase=='sbp'?'building · ':G.phase=='order'?'rolling · ':'playing · '):''}${i==ME?'you · ':''}⚔️${q.k}${G.army==i?'★':''} 🛣️${G.rl[i]}${G.long==i?'★':''}</small></span><span class="st"><span title="Resource cards">${IC1}${sum(q.res)}</span><span title="Development cards">${IC2}${q.dev.length}</span></span><svg class="hx" viewBox="0 0 40 40"><polygon points="20,2 36,11 36,29 20,38 4,29 4,11" fill="#2a3144" stroke="${q.c}" stroke-width="3"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="700" fill="#fff">${vp(q,i,i==ME)}</text></svg></div>`).join('')}
 function rlog(){const f=$('lf').value,K={roll:/rolled/,res:/receives|stole|took|discarded/,bld:/built|bought|played/};
  const a=G.log.slice().reverse().map(x=>typeof x=='string'?x:x.p==ME?x.x:null).filter(x=>x&&(f=='all'||x[0]=='—'||K[f].test(x)));
  $('evc').textContent=(G.evn||0)+' events';$('lg').innerHTML=a.map(x=>x[0]=='—'?`<div class="sep">${x}</div>`:`<div>${x}</div>`).join('');$('lg').scrollTop=1e5}
@@ -464,7 +468,10 @@ const sb=CONFIGURED&&window.supabase?window.supabase.createClient(CFG.SUPABASE_U
 const QS=new URLSearchParams(location.search),CODE=(QS.get('code')||'').toUpperCase();
 // Test mode (game.html?test=4, add &exp=1 for the expansion): one device plays every seat, nothing is sent online.
 const TEST=QS.has('test'),TN=Math.min(6,Math.max(3,+QS.get('test')||4)),TX=QS.get('exp')=='1'||TN>4,TKEY='is-test-'+TN+(TX?'x':'');let AUTO=true;
+let ACTED=false,FORCE=false,QUIET=0,PRES=null,LIVE=false,TRIED='',WARNED='';
 let ME=-1,UID=null,GID=null,VER=0,SEATS=[],CHAT=[],ROW=null,STATUS=null,REMOTE=false,SYNC=null,LASTJSON='',PENDING=null,PUSHING=false,LATEST=null;
+const netErr=e=>!navigator.onLine||/fetch|network|timeout|load failed/i.test(e&&e.message||'');
+function net(down){const b=$('net');if(!b)return;b.textContent='Connection lost. Reconnecting… Your seat is kept.';b.style.display=down?'block':'none'}
 function toast(m){let t=$('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.className='show';clearTimeout(toast.h);toast.h=setTimeout(()=>t.className='',3500)}
 const ser=()=>JSON.stringify(G,(k,v)=>k=='rolling'?undefined:v);
 const joinUrl=()=>new URL('index.html?join='+CODE,location.href).href;
@@ -474,8 +481,9 @@ function queuePush(){if(TEST)return testSaved();if(!G||STATUS!='playing'||!GID)r
 async function flush(){PUSHING=true;
  while(PENDING){const body=PENDING;PENDING=null;
   const{data,error}=await sb.rpc('save_state',{p_id:GID,p_version:VER,p_state:JSON.parse(body),p_finished:JSON.parse(body).win!=null});
-  if(error||data==null){PENDING=null;PUSHING=false;toast(error?'Could not save: '+error.message:'Someone else moved at the same time. Showing the latest board, please try again.');await reload(true);return}
-  VER=data}
+  if(error&&netErr(error)){if(!PENDING)PENDING=body;LASTJSON='';net(true);await new Promise(r=>setTimeout(r,3000));continue}
+  if(error||data==null){PENDING=null;PUSHING=false;if(Date.now()-QUIET>8000)toast(error?'Could not save: '+error.message:'Someone else moved at the same time. Showing the latest board, please try again.');await reload(true);return}
+  VER=data;net(false)}
  PUSHING=false;if(LATEST&&LATEST.version>VER){const r=LATEST;LATEST=null;onRow(r)}}
 
 function onRow(row){ROW=row;CHAT=row.chat||[];rch();
@@ -492,7 +500,8 @@ function applyState(row){const prev=G,mineBefore=prev&&prev.t==ME;
   setTimeout(()=>{if(!G)return;G.rolling=false;$('dice').classList.remove('rolling');thump();draw();const s=G.dice[0]+G.dice[1];if(s!=7&&G.fx){FX=G.fx;pop(s)}},800)}
  else draw();
  if(G.t==ME&&!mineBefore&&G.win==null&&G.phase!='setup'){toast(G.phase=='sbp'?'Special building phase: you may build now':G.phase=='order'?'Roll for turn order!':'Your turn!');document.title='▶ Your turn · Island Settlers'}
- if(G.t!=ME)document.title='Island Settlers'}
+ if(G.t!=ME)document.title='Island Settlers';
+ if(G.to&&G.to.q&&G.to.q.includes(ME)&&prev&&(!prev.to||prev.to.n!=G.to.n)){if(!SYNC)closeM();toast(G.to.d?'Time’s up: cards were discarded for you at random':'Time’s up: your turn was finished for you')}}
 function draw(){REMOTE=true;try{render()}finally{REMOTE=false}}
 
 // Pop-ups that come from the shared game: discarding on a 7 and trade offers.
@@ -512,13 +521,14 @@ function lobby(){const ps=ROW.players,host=ROW.host==UID,n=ps.length;SYNC='lobby
  <h4 style="margin-top:12px">Players (${n}/${ROW.max_players})</h4>${ps.map((p,i)=>`<div class="row"><span class="d" style="background:#888"></span>${esc(p.name)}${p.uid==ROW.host?' <small>(host)</small>':''}${p.uid==UID?' <small>(you)</small>':''}</div>`).join('')}
  <p><small>${n<3?'You need at least 3 players to start.':host?'Ready when you are. Everyone rolls for turn order when the game starts.':'Waiting for the host to start the game.'}${ROW.max_players>4?' This is an expansion room: you play on the larger island with the special building phase.':''}</small></p>
  ${host?`<button class="go" ${n>=3?'':'disabled'} onclick="startGame()">Start game</button>`:''}<button onclick="leave()">${host?'Cancel room':'Leave'}</button> <a href="index.html"><button>Dashboard</button></a>`)}
-async function startGame(){const ps=sh([...ROW.players]);newGame(ps.map(p=>esc(p.name)),ROW.max_players>4);G.seats=ps.map(p=>p.uid);
+async function startGame(){const ps=sh([...ROW.players]);newGame(ps.map(p=>esc(p.name)),ROW.max_players>4);G.seats=ps.map(p=>p.uid);G.tl=QS.has('tl')?Math.max(5,+QS.get('tl')||300)*1000:TURN_MS;arm();
  const{data,error}=await sb.rpc('start_game',{p_id:GID,p_state:G});G=null;
  if(error){toast(error.message);return reload()}onRow(data)}
 async function leave(){await sb.rpc('leave_game',{p_id:GID});location.href='index.html'}
 
 async function reload(force){const{data,error}=await sb.from('games').select('*').eq('code',CODE).maybeSingle();
- if(error){toast(error.message);return}
+ if(error){if(netErr(error))net(true);else toast(error.message);return}
+ if(LIVE)net(false);
  if(!data){location.href='index.html?join='+CODE;return}
  GID=data.id;if(force)VER=-1;onRow(data)}
 
@@ -530,19 +540,79 @@ async function boot(){
  if(!session){location.href='index.html?join='+CODE;return}
  UID=session.user.id;
  await reload();if(!GID)return;
- sb.channel('game-'+GID).on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+GID},p=>{
+ // Live updates plus presence (who has the game open). If the connection drops, show a banner,
+ // and when it comes back, reload the latest game so nothing that happened meanwhile is missed.
+ const ch=sb.channel('game-'+GID,{config:{presence:{key:UID}}});let was=false;
+ ch.on('postgres_changes',{event:'*',schema:'public',table:'games',filter:'id=eq.'+GID},p=>{
   if(p.eventType=='DELETE'){modal('<h3>This room was closed</h3><a href="index.html"><button class="go">Back to dashboard</button></a>');return}
-  onRow(p.new)}).subscribe();
+  onRow(p.new)});
+ if(ch.presenceState)ch.on('presence',{event:'sync'},()=>{PRES=new Set(Object.keys(ch.presenceState()));if(G&&STATUS!='lobby')rpl()});
+ ch.subscribe(st=>{if(st=='SUBSCRIBED'){LIVE=true;net(false);if(ch.track)ch.track({at:Date.now()});if(was&&!PUSHING)reload();was=true}
+  else if(st=='CHANNEL_ERROR'||st=='TIMED_OUT'||st=='CLOSED'){LIVE=false;net(true)}});
  addEventListener('visibilitychange',()=>{if(!document.hidden&&!PUSHING)reload()});
+ addEventListener('offline',()=>net(true));addEventListener('online',()=>{if(!PUSHING)reload()});
+ // Safety net: check for missed updates every 30 seconds (every 5 while the live connection is down).
+ let polls=0;setInterval(()=>{polls++;if(!PUSHING&&STATUS!='finished'&&(!LIVE&&polls%5==0||polls%30==0))reload()},1000);
+ setInterval(tick,1000);
  addEventListener('focus',()=>{if(G&&G.t==ME)document.title='Island Settlers'})}
+// ===================== Turn timer =====================
+// Each turn has a time limit (5 minutes, kept in G.tl). G.tk names what the game is waiting for, G.dl is its deadline.
+// When time runs out, any open screen in the game finishes the step: the idle player's own screen first, then the others
+// a few seconds apart (the version check on save stops double moves). Players who timed out twice in a row are "away"
+// and get 30 seconds until they act again; so does a player whose turn was already timed out once (e.g. after a 7).
+const TURN_MS=5*60*1000,AWAY_MS=30*1000;
+function waiting(){return G.mode=='discard'&&G.disq&&G.disq.length?G.disq:[G.t]}
+function tKey(){if(!G||!G.tl||G.win!=null)return null;if(G.mode=='discard'&&G.disq&&G.disq.length)return 'd:'+G.disq.join(',');
+ return [G.t,G.phase=='main'?'roll':G.phase,G.phase=='setup'?G.si:'',G.phase=='order'?G.rollN||0:''].join(':')}
+function limit(){const w=waiting();return w.every(i=>(G.P[i].afk||0)>=2||G.tx===i&&i==G.t&&G.mode!='discard')?Math.min(AWAY_MS,G.tl):G.tl}
+// Called after every local move, before saving.
+function arm(){if(!G||!G.tl)return;
+ if(ACTED&&!FORCE&&ME>=0&&G.P[ME]){ACTED=false;if(G.P[ME].afk)G.P[ME].afk=0;if(G.tx===ME)delete G.tx}
+ const k=tKey();if(k!=G.tk){G.tk=k;G.dl=k?Date.now()+limit():null}}
+// A real click or key press by this player marks them as back (clears "away").
+['pointerdown','keydown'].forEach(t=>addEventListener(t,e=>{if(e.isTrusted)ACTED=true},true));
+const mmss=ms=>{const t=Math.max(0,Math.ceil(ms/1000));return (t/60|0)+':'+String(t%60).padStart(2,'0')};
+function tick(viewOnly){const el=$('tm');if(!el)return;
+ if(!G||!G.dl||G.win!=null||STATUS!='playing'||G.tk!=tKey()){el.style.display='none';return}
+ const left=G.dl-Date.now(),w=waiting(),mine=w.includes(ME);
+ el.style.display='block';el.className=left<=30000?'low':'';
+ el.textContent='⏱ '+(G.mode=='discard'?(mine?'Discard within ':'Discards: '):mine?'Your time: ':G.P[G.t].n+': ')+mmss(left);
+ if(mine&&G.tl>60000&&left<=30000&&left>0&&WARNED!=G.tk+G.dl){WARNED=G.tk+G.dl;toast('30 seconds left!')}
+ if(viewOnly||G.rolling||PUSHING||ME<0)return;
+ // The waiting player's screen acts at the deadline; everyone else 3 seconds later, staggered by seat.
+ const n=G.P.length,delay=mine?0:3000+((ME-G.t+n)%n)*2500;
+ if(left+delay>0)return;const tag=G.tk+'|'+G.dl;if(TRIED==tag)return;TRIED=tag;setTimeout(()=>{if(TRIED==tag)TRIED=''},15000);
+ timeOut()}
+const anyOf=a=>a[Math.random()*a.length|0];
+function autoDiscard(i){const p=G.P[i],need=sum(p.res)>>1;
+ for(let k=0;k<need;k++){const r=anyOf(R5.flatMap(r=>rep(r,p.res[r])));p.res[r]--;G.bank[r]++}
+ inc(p,'disc',need);p.afk=(p.afk||0)+1;lg(`⏰ ${nm(p)} ran out of time and discarded ${need} cards at random`)}
+// One step of an idle player's turn. Returns false when there is nothing it can do.
+function autoStep(){const m=G.mode;
+ if(G.offer){G.offer=null;lg(nm(cur())+'’s trade offer was withdrawn');return true}
+ if(G.phase=='order'){rollDone();return true}
+ if(G.phase=='setup'){const sp=spots(),a=m=='settle'?'v':'e',l=a=='v'?sp.v:sp.e;if(!l.length)return false;click(a,anyOf(l));return true}
+ if(m=='rob'){const h=anyOf(spots().h);G.rob=h;inc(cur(),'rob');G.mode=null;lg(nm(cur())+' moved the bandit');
+  const vs=[...new Set(G.H[h].v.map(v=>G.V[v].b).filter(b=>b&&b.p!=G.t&&sum(G.P[b.p].res)>0).map(b=>b.p))];if(vs.length)doSteal(anyOf(vs));return true}
+ if(G.free||m){G.free=0;G.mode=null;return true}
+ if(G.phase=='roll'){rollDone();return true}
+ if(G.phase=='main'||G.phase=='sbp'){endTurn();return true}
+ return false}
+function timeOut(){const me=ME,k0=G.tk;FORCE=true;ACTED=false;QUIET=Date.now();
+ try{if(G.mode=='discard'){const q=[...G.disq];q.forEach(autoDiscard);G.disq=[];discardNext();G.to={q,d:1,n:(G.to?G.to.n:0)+1}}
+  else{const i=G.t,p=G.P[i];ME=i;p.afk=(p.afk||0)+1;G.tx=i;G.to={q:[i],n:(G.to?G.to.n:0)+1};lg(`⏰ ${nm(p)} ran out of time`);
+   for(let k=0;k<12&&tKey()==k0;k++)if(!autoStep())break}}
+ finally{ME=me;FORCE=false}
+ render();if(G.to&&G.to.q.includes(me))toast(G.to.d?'Time’s up: cards were discarded for you at random':'Time’s up: your turn was finished for you')}
 // ===================== Test mode =====================
 const TNAMES=['Red','Blue','Orange','White','Green','Brown'];
 function bootTest(){STATUS='playing';GID='test';let g=null;
  if(!QS.has('new'))try{g=JSON.parse(localStorage.getItem(TKEY))}catch(e){}
  if(g&&g.seats&&g.P)G=g;else{newGame(TNAMES.slice(0,TN),TX);G.seats=G.P.map((_,i)=>'t'+i)}
+ if(QS.has('tl'))G.tl=Math.max(3,+QS.get('tl')||300)*1000;
  if(QS.has('new')){QS.delete('new');history.replaceState(null,'','game.html?'+QS)}
  SEATS=G.seats;ME=actor();UID=SEATS[ME];document.title='Test game · Island Settlers';
- $('room').textContent='· test game';
+ $('room').textContent='· test game';setInterval(tick,1000);
  const t=document.createElement('section');t.className='pn';t.id='tb';$('R').prepend(t);testBar();render()}
 // Whose screen should be showing: players who must discard, then players answering a trade, then the current player.
 function actor(){if(G.win!=null)return G.t;const o=G.offer;

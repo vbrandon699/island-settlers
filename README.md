@@ -36,6 +36,19 @@ Supabase > **Authentication > URL Configuration**: set **Site URL** to your site
 Open the site, play as a guest or sign in, click **Create room**, and send friends the link or 5-letter code.
 The host clicks **Start game** once 3 to 6 players are in. Everyone then rolls the dice for turn order: highest goes first, ties roll again.
 
+**Turn timer.** Each turn has a 5-minute limit, shown above the board. When it runs out, the game finishes the step for the idle
+player: it rolls, places a random opening settlement and road, moves the bandit, discards at random on a 7, withdraws trade offers
+and ends the turn. Any player's open screen can do this, so the game keeps going even if the idle player has closed the tab.
+A player who times out twice in a row is marked **away** and gets 30 seconds per turn until they click something again.
+Games started before this change have no timer.
+
+**Dropping out and rejoining.** Your seat is tied to your account (or guest session in that browser), so reopening the room link,
+or **Open** under *Your games*, puts you back in your seat with the latest board. The player list shows who has the game open
+(green dot) and who is offline. If the connection drops, a banner says so and the game reloads itself when it's back.
+Moves made while offline are retried once the connection returns.
+
+For testing, add `&tl=SECONDS` to the host's game URL before starting (or to a test-mode URL) to use a shorter limit.
+
 ## Notes
 - The anon key in `config.js` is meant to be public. Database rules only let players read and change their own games.
 - A determined player could read other hands with browser developer tools. That's fine among friends.

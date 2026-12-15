@@ -7,7 +7,10 @@ const users={u1:{id:'u1',email:'ann@x.com',user_metadata:{name:'Ann'}},u2:{id:'u
 const me=()=>users[AS];
 const mem=g=>g.players.some(p=>p.uid==AS);
 function emit(row){bc.postMessage(row);subs.forEach(f=>f({eventType:'UPDATE',new:row}))}
-bc.onmessage=e=>subs.forEach(f=>f({eventType:'UPDATE',new:e.data}));
+bc.onmessage=e=>{if(e.data&&e.data.pres)return psubs.forEach(f=>f());subs.forEach(f=>f({eventType:'UPDATE',new:e.data}))};
+// Presence: each open page writes a heartbeat; pages seen in the last 6 seconds count as online. ?offline=1 stops the heartbeat.
+const psubs=[],pres=()=>JSON.parse(localStorage.getItem('pres')||'{}');
+function beat(){if(new URLSearchParams(location.search).get('offline'))return;const p=pres();p[AS]=Date.now();localStorage.setItem('pres',JSON.stringify(p));bc.postMessage({pres:1});psubs.forEach(f=>f())}
 function upd(id,fn){const a=db(),g=a.find(x=>x.id==id);const r=fn(g);put(a);if(r!==false){const c=JSON.parse(JSON.stringify(g));bc.postMessage(c);setTimeout(()=>subs.forEach(f=>f({eventType:"UPDATE",new:c})),30)};return g}
 const RPC={
  create_game:({p_max})=>{const a=db(),g={id:'g'+Date.now(),code:'T'+(Math.random()*1e4|0),host:AS,status:'lobby',players:[{uid:AS,name:me().user_metadata.name}],max_players:p_max,state:null,version:0,chat:[]};a.push(g);put(a);return g},
@@ -23,5 +26,6 @@ window.supabase={createClient:()=>({
  rpc:async(n,a)=>{await new Promise(r=>setTimeout(r,20));try{return{data:JSON.parse(JSON.stringify(RPC[n](a)??null)),error:null}}catch(e){return{data:null,error:{message:String(e)}}}},
  from:()=>{let f=g=>mem(g);const b={select(){return b},eq(k,v){const o=f;f=g=>o(g)&&g[k]==v;return b},order(){return b},
   limit(){return Promise.resolve({data:db().filter(f),error:null})},maybeSingle(){return Promise.resolve({data:db().filter(f)[0]||null,error:null})}};return b},
- channel:()=>{const c={on(_,__,fn){subs.push(fn);return c},subscribe(){return c}};return c}})};
+ channel:()=>{const c={on(t,__,fn){(t=='presence'?psubs:subs).push(fn);return c},subscribe(cb){setTimeout(()=>cb&&cb('SUBSCRIBED'));return c},
+  track(){beat();setInterval(beat,2000)},presenceState(){const p=pres(),o={};for(const k in p)if(Date.now()-p[k]<6000)o[k]=[{}];return o}};return c}})};
 })();
